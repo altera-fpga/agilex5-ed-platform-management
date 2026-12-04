@@ -1,0 +1,65 @@
+From 2bdc22f583d6b40e70d0033117774b102dd658e9 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Thu, 21 May 2026 13:47:50 -0400
+Subject: [PATCH 04/24] mmc: sdhci-cadence: Implement get_max_clock() for
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ Agilex 5
+
+Agilex 5 allows users to configure one of three input clock rates for
+the SD/eMMC PHY, yet the SDHCI capabilities register BCSDCLK field is
+fixed to the highest of these three options. This allows the possibility
+for a mismatch in which the actual clock output to the SD card/eMMC in
+some modes is slower than what software believes it has configured.
+
+Altera's documentation tells users to avoid this by setting the
+sdhci-caps and sdhci-caps-mask device tree properties according to the
+clock rate they've configured in their Quartus hardware design; the
+driver already has a handle to the correct clock though, so we can work
+around this transparently there instead.
+
+Altera is implementing this upstream, after which this patch should be
+dropped.
+---
+ drivers/mmc/host/sdhci-cadence.c | 24 ++++++++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/mmc/host/sdhci-cadence.c b/drivers/mmc/host/sdhci-cadence.c
+index 2ea728291b47..99b23878ca74 100644
+--- a/drivers/mmc/host/sdhci-cadence.c
++++ b/drivers/mmc/host/sdhci-cadence.c
+@@ -510,10 +510,30 @@ static const struct sdhci_cdns_drv_data sdhci_cdns4_drv_data = {
+ 	},
+ };
+ 
++static unsigned int agilex5_get_max_clock(struct sdhci_host *host)
++{
++	struct sdhci_pltfm_host *pltfm_host = sdhci_priv(host);
++	struct sdhci_cdns_priv *priv = sdhci_pltfm_priv(pltfm_host);
++
++	return clk_get_rate(priv->ciu_clk);
++}
++
++static const struct sdhci_ops sdhci_cdns6_agilex5_ops = {
++	.set_clock = sdhci_set_clock,
++	.get_max_clock = agilex5_get_max_clock,
++	.get_timeout_clock = sdhci_cdns_get_timeout_clock,
++	.set_bus_width = sdhci_set_bus_width,
++	.reset = sdhci_reset,
++	.platform_execute_tuning = sdhci_cdns_execute_tuning,
++	.set_uhs_signaling = sdhci_cdns_set_uhs_signaling,
++	.hw_reset = sdhci_cdns6_hw_reset,
++};
++
+ static const struct sdhci_cdns_drv_data sdhci_cdns6_agilex5_drv_data = {
+ 	.pltfm_data = {
+-		.ops = &sdhci_cdns6_ops,
+-		.quirks = SDHCI_QUIRK_MULTIBLOCK_READ_ACMD12,
++		.ops = &sdhci_cdns6_agilex5_ops,
++		.quirks = SDHCI_QUIRK_MULTIBLOCK_READ_ACMD12 |
++			  SDHCI_QUIRK_CAP_CLOCK_BASE_BROKEN,
+ 		.quirks2 = SDHCI_QUIRK2_40_BIT_DMA_MASK |
+ 			   SDHCI_QUIRK2_PRESET_VALUE_BROKEN |
+ 			   SDHCI_QUIRK2_ACMD23_BROKEN,
+-- 
+2.43.7
+

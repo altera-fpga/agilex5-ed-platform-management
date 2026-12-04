@@ -1,0 +1,33 @@
+/*
+ * Helper-only SPL overlay for qspi_helper.jic.
+ * Applied on top of socfpga_agilex5_mity_a5e-u-boot.dtsi during a
+ * separate SPL rebuild; not part of the SD mmc0 U-Boot image.
+ *
+ * Boot order must name &flash0 (SPI NOR), not the QSPI controller.
+ * u-boot,spl-payload-offset matches the U-Boot partition at 0x00A00000
+ * in qspi_helper.pfg (keeps CONFIG_SYS_SPI_U_BOOT_OFFS at 0x00400000).
+ */
+/ {
+	aliases {
+		spi0 = &qspi;
+	};
+	chosen {
+		u-boot,spl-boot-order = &flash0, &mmc;
+	};
+	config {
+		u-boot,spl-payload-offset = <0x00a00000>;
+	};
+};
+
+&qspi {
+	status = "okay";
+	bootph-all;
+	flash0: flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-tx-bus-width = <4>;
+		spi-rx-bus-width = <4>;
+		spi-max-frequency = <100000000>;
+		bootph-all;
+	};
+};

@@ -1,0 +1,121 @@
+From 1d8ac76b8d0114983adce73ed699d59b98f1c173 Mon Sep 17 00:00:00 2001
+From: Sebastian Mroz <smroz@antmicro.com>
+Date: Wed, 14 Oct 2026 10:04:59 +0200
+Subject: [PATCH] sensors: refresh without clearing the table
+
+Every refresh empties the table and shows the loading bar, which
+pushes the page down. Keep the rows until the new readings arrive and
+show the loading bar only on first load.
+
+Upstream-Status: Pending
+Signed-off-by: Sebastian Mroz <smroz@antmicro.com>
+---
+ src/api/composables/useAllSubResources.ts    | 28 +++++++++++++-------
+ src/views/HardwareStatus/Sensors/Sensors.vue |  9 ++++---
+ 2 files changed, 24 insertions(+), 13 deletions(-)
+
+diff --git a/src/api/composables/useAllSubResources.ts b/src/api/composables/useAllSubResources.ts
+index bf83cf7..0f140bc 100644
+--- a/src/api/composables/useAllSubResources.ts
++++ b/src/api/composables/useAllSubResources.ts
+@@ -88,6 +88,7 @@ async function fetchSubResourcesFromParent<T>(
+   canExpand: boolean,
+   queryClient: ReturnType<typeof useQueryClient>,
+   queryKey: unknown[],
++  incremental: boolean,
+ ): Promise<T[]> {
+   const subResourcePath = `${parentUri}/${subResourceName}`;
+ 
+@@ -96,10 +97,12 @@ async function fetchSubResourcesFromParent<T>(
+       const { data } = await api.get(`${subResourcePath}?$expand=.($levels=1)`);
+ 
+       if (data.Members && Array.isArray(data.Members)) {
+-        queryClient.setQueryData(queryKey, (oldData: T[] = []) => [
+-          ...oldData,
+-          ...data.Members,
+-        ]);
++        if (incremental) {
++          queryClient.setQueryData(queryKey, (oldData: T[] = []) => [
++            ...oldData,
++            ...data.Members,
++          ]);
++        }
+         return data.Members;
+       }
+     }
+@@ -114,10 +117,12 @@ async function fetchSubResourcesFromParent<T>(
+       async (member: CollectionMember) => {
+         try {
+           const { data: memberData } = await api.get<T>(member['@odata.id']);
+-          queryClient.setQueryData(queryKey, (oldData: T[] = []) => [
+-            ...oldData,
+-            memberData,
+-          ]);
++          if (incremental) {
++            queryClient.setQueryData(queryKey, (oldData: T[] = []) => [
++              ...oldData,
++              memberData,
++            ]);
++          }
+           return memberData;
+         } catch (error) {
+           console.error(`Error fetching ${member['@odata.id']}:`, error);
+@@ -185,7 +190,11 @@ async function fetchAllSubResources<T>(
+   queryClient: ReturnType<typeof useQueryClient>,
+   queryKey: unknown[],
+ ): Promise<T[]> {
+-  queryClient.setQueryData(queryKey, []);
++  // Fill rows one by one only on first load
++  const incremental = !queryClient.getQueryData<T[]>(queryKey)?.length;
++  if (incremental) {
++    queryClient.setQueryData(queryKey, []);
++  }
+ 
+   const fetchPromises = parentUris.map((parentUri) =>
+     fetchSubResourcesFromParent<T>(
+@@ -194,6 +203,7 @@ async function fetchAllSubResources<T>(
+       canExpand,
+       queryClient,
+       queryKey,
++      incremental,
+     ).catch((error) => {
+       // Return empty array on failure but track the error
+       console.error(
+diff --git a/src/views/HardwareStatus/Sensors/Sensors.vue b/src/views/HardwareStatus/Sensors/Sensors.vue
+index fd5363f..d3daf4e 100644
+--- a/src/views/HardwareStatus/Sensors/Sensors.vue
++++ b/src/views/HardwareStatus/Sensors/Sensors.vue
+@@ -134,7 +134,7 @@ const {
+   clearSelectedRows,
+ } = useTableSelection();
+ 
+-const { data: sensorsData, isLoading, isFetching } = useSensors();
++const { data: sensorsData, isLoading } = useSensors();
+ 
+ const searchFilter = ref('');
+ const searchTotalFilteredRows = ref(0);
+@@ -208,7 +208,8 @@ const filteredRows = computed(() => {
+     : filteredSensors.value.length;
+ });
+ 
+-const isBusy = computed(() => isLoading.value || isFetching.value);
++// Busy only on first load
++const isBusy = computed(() => isLoading.value);
+ 
+ function onFilterChange({ activeFilters: filters }) {
+   activeFilters.value = filters;
+@@ -251,9 +252,9 @@ function statusIcon(status) {
+   }
+ }
+ 
+-// Watch loading state and control loading bar
++// Loading bar only on first load
+ watch(
+-  () => isLoading.value || isFetching.value,
++  () => isLoading.value,
+   (loading) => {
+     if (loading) {
+       startLoader();
+-- 
+2.55.0
+

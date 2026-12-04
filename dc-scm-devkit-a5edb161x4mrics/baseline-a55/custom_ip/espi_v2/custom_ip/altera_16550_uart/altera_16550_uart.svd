@@ -1,0 +1,441 @@
+<?xml version="1.0" ?>
+<device schemaVersion="1.1" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance" xs:noNamespaceSchemaLocation="CMSIS-SVD_Schema_1_1.xsd">
+  <peripherals>
+    <peripheral>
+      <name>altera_16550_uart</name>
+      <addressBlock>
+        <offset>0x0</offset>
+        <size>0x118</size>
+        <usage>registers</usage>
+      </addressBlock>
+      <description>Avalon 16550 UART</description>
+      <access>read-write</access>
+      <baseAddress>0xff200010</baseAddress>
+      <size>32</size>
+      <interrupt>
+        <description>Interrupt signal</description>
+        <name>intr</name>
+        <value>1</value>
+      </interrupt>
+      <registers>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0x0</addressOffset>
+          <description>This is a multi-function register. This register holds receives and transmit data and controls the least-significant 8 bits of the baud rate divisor</description>
+          <displayName>Rx Buffer, Tx Holding, and Divisor Latch Low</displayName>
+          <name>rbr_thr_dll</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[7:0]</bitRange>
+              <description>+ Receive Buffer Register: This register contains the data byte received on the serial input port (sin). The data in this register is valid only if the Data Ready (LSR[0] is set to 1). If FIFOs are disabled (FCR[0] is cleared to 0) the data in the RBR must be read before the next data arrives, otherwise it will be overwritten, resulting in an overrun error. If FIFOs are enabled (FCR[0] set to 1) this register accesses the head of the receive FIFO. If the receive FIFO is full, and this register is not read before the next data character arrives, then the data already in the FIFO will be preserved but any incoming data will be lost. An overrun error will also occur. + Transmit Holding Register: This register contains data to be transmitted on the serial output port (sout). Data should only be written to the THR when the THR Empty bit (LSR[5] is set to 1). If FIFOs are disabled (FCR[0] is set to 0) and THRE is set to 1, writing a single character to the THR clears the THRE. Any additional writes to the THR before the THRE is set again causes the THR data to be overwritten. If FIFO's are enabled (FCR[0] is set to 1) and THRE is set, the FIFO can be filled up to a pre-configured depth (FIFO_DEPTH). Any attempt to write data when the FIFO is full results in the write data being lost. + Divisor Latch Low: This register makes up the lower 8-bits of a 16-bit, Read/write, Divisor Latch register that contains the baud rate divisor for the UART. This register may only be accessed when the DLAB bit (LCR[7] is set to 1). The output baud rate is equal to the system clock (clk) frequency divided by sixteen times the value of the baud rate divisor, as follows: baud rate = (system clock freq) / (16 * divisor) Note: With the Divisor Latch Registers (DLL and DLH) set to zero, the baud clock is disabled and no serial communications will occur. Also, once the DLL is set, at least 8 system clock cycles should be allowed to pass before transmitting or receiving data.</description>
+              <name>rbr_thr_dll</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0x4</addressOffset>
+          <description>The ier_dlh (Interrupt Enable Register) may only be accessed when the DLAB bit [7] of the LCR Register is set to 0. Allows control of the Interrupt Enables for transmit and receive functions.This is a multi-function register. This register enables/disables receive and transmit interrupts and also controls the most-significant 8-bits of the baud rate divisor. The Divisor Latch High Register is accessed when the DLAB bit (LCR[7] is set to 1). Bits[7:0] contain the high order 8-bits of the baud rate divisor. The output baud rate is equal to the system clock (clk) frequency divided by sixteen times the value of the baud rate divisor, as follows: baud rate = (system clock freq) / (16 * divisor) Note: With the Divisor Latch Registers (DLL and DLH) set to zero, the baud clock is disabled and no serial communications will occur. Also, once the DLL is set, at least 8 system clock cycles should be allowed to pass before transmitting or receiving data.</description>
+          <displayName>Interrupt Enable and Divisor Latch High</displayName>
+          <name>ier_dlh</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[7:4]</bitRange>
+              <description>Divisor Latch High Register: Bit 4, 5, 6 and 7 of DLH value.</description>
+              <name>dlh7_4</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[3:3]</bitRange>
+              <description>+ Divisor Latch High Register: Bit 3 of DLH value. + Interrupt Enable Register: This is used to enable/disable the generation of Modem Status Interrupts. This is the fourth highest priority interrupt.</description>
+              <name>edssi_dhl3</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[2:2]</bitRange>
+              <description>+ Divisor Latch High Register: Bit 2 of DLH value. + Interrupt Enable Register: This is used to enable/disable the generation of Receiver Line Status Interrupts. This is the highest priority interrupt.</description>
+              <name>elsi_dhl2</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[1:1]</bitRange>
+              <description>+ Divisor Latch High Register: Bit 1 of DLH value. + Interrupt Enable Register: Enable Transmit Holding Register Empty Interrupt. This used to enable/disable the generation of Tranmistter Holding Register Empty Interrupt. This is the third highest priority interrupt.</description>
+              <name>etbei_dhl1</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[0:0]</bitRange>
+              <description>+ Divisor Latch High Register: Bit 0 of DLH value. + Interrupt Enable Register: This is used to enable/disable the generation of the Receive Data Available Interrupt and the Character Timeout Interrupt (if FIFO's enabled). These are the second highest priority interrupt.</description>
+              <name>erbfi_dhl0</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-only</access>
+          <addressOffset>0x8</addressOffset>
+          <description>Interrupt Identity Register (when read)</description>
+          <displayName>Interrupt Identity Register (when read)</displayName>
+          <name>iir</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000001</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-only</access>
+              <bitRange>[7:6]</bitRange>
+              <description>The FIFOs Enabled is used to indicate whether the FIFOs are enabled or disabled.</description>
+              <name>fifose</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[3:0]</bitRange>
+              <description>The Interrupt ID indicates the highest priority pending interrupt. Refer to table 8-25 in Embedded Peripherals IP User Guide</description>
+              <name>id</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>write-only</access>
+          <addressOffset>0x8</addressOffset>
+          <alternateRegister>iir</alternateRegister>
+          <description>FIFO Control (when written)</description>
+          <displayName>FIFO Control (when written)</displayName>
+          <name>fcr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>write-only</access>
+              <bitRange>[7:6]</bitRange>
+              <description>This register is configured to implement FIFOs RxTrigger (or RT). This is used to select the trigger level in the receiver FIFO at which the Received Data Available Interrupt will be generated. In auto flow control mode it is used to determine when the  rts_n signal will be de-asserted. The following trigger levels are supported: 00 - One character in FIFO, 01 - FIFO 1/4 full, 10 - FIFO 1/2 full, 11 - FIFO two less than full.</description>
+              <name>rt</name>
+            </field>
+            <field>
+              <access>write-only</access>
+              <bitRange>[3:3]</bitRange>
+              <description>This determines the DMA signalling mode used for the uart_dma_tx_req_n and uart_dma_rx_req_n output signals when additional DMA handshaking signals are not elected. DMA mode 0 supports single DMA data transfers at a time. In mode 0, the uart_dma_tx_req_n signal goes active low under the following conditions: + When the transmitter Holding Register is empty in non-FIFO mode. + When the transmitter FIFO is empty in FIFO mode. It goes inactive under the following conditions: + When a single character has been written into the Transmitter Holding Register or transmitter FIFO. + When the transmitter FIFO is above the threshold. DMA mode 1 supports multi-DMA data transfers, where multiple transfers are made continuously until the receiver FIFO has been emptied or the transmit FIFO has been filled. In mode 1 the uart_dma_tx_req_n signal is asserted under the following condition: + When the transmitter FIFO is empty.</description>
+              <name>dmam</name>
+            </field>
+            <field>
+              <access>write-only</access>
+              <bitRange>[2:2]</bitRange>
+              <description>This bit resets the control portion of the transmit FIFO and treats the FIFO as empty. Note that this bit is 'self-clearing' and it is not necessary to clear this bit. Please allow for 8 clock cycles to pass after changing this register bit before reading from RBR or writing to THR. </description>
+              <name>xfifor</name>
+            </field>
+            <field>
+              <access>write-only</access>
+              <bitRange>[1:1]</bitRange>
+              <description>Resets the control portion of the receive FIFO and treats the FIFO as empty. Note that this bit is self-clearing' and it is not necessary to clear this bit. Allow for 8 clock cycles to pass after changing this register bit before reading from RBR or writing to THR. </description>
+              <name>rfifor</name>
+            </field>
+            <field>
+              <access>write-only</access>
+              <bitRange>[0:0]</bitRange>
+              <description>This bit enables/disables the transmit (Tx) and receive (Rx ) FIFO's. Whenever the value of this bit is changed both the Tx and Rx controller portion of FIFO's will be reset. Any existing data in both Tx and Rx FIFO will be lost when this bit is changed. Please allow for 8 clock cycles to pass after changing this register bit</description>
+              <name>fifoe</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0xc</addressOffset>
+          <description>Line Control Register</description>
+          <displayName>Line Control Register</displayName>
+          <name>lcr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[8:8]</bitRange>
+              <description>Issue 1'b1 to LCR[8] and 2'b00 to LCR[1:0] to turn on 9 data bits per character that the peripheral will transmit and receive.</description>
+              <name>dls9</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[7:7]</bitRange>
+              <description>This is used to enable reading and writing of the Divisor Latch register (DLL and DLH) to set the baud rate of the UART. This bit must be cleared after initial baud rate setup in order to access other registers.</description>
+              <name>dlab</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[6:6]</bitRange>
+              <description>This is used to cause a break condition to be transmitted to the receiving device. If set to one the serial output is forced to the spacing (logic 0) state until the Break bit is cleared.</description>
+              <name>break</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[5:5]</bitRange>
+              <description>The SP bit works in conjunction with the EPS and PEN bits. When odd parity is selected (EPS = 0), the PARITY bit is transmitted and checked as set. When even parity is selected (EPS = 1), the PARITY bit is transmitted and checked as cleared.</description>
+              <name>sp</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[4:4]</bitRange>
+              <description>This is used to select between even and odd parity, when parity is enabled (PEN set to one). If set to one, an even number of logic '1's is transmitted or checked. If set to zero, an odd number of logic '1's is transmitted or checked.</description>
+              <name>eps</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[3:3]</bitRange>
+              <description>This bit is used to enable and disable parity generation and detection in a transmitted and received data character.</description>
+              <name>pen</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[2:2]</bitRange>
+              <description>Number of stop bits. This is used to select the number of stop bits per character that the peripheral will transmit and receive. Note that regardless of the number of stop bits selected the receiver will only check the first stop bit.</description>
+              <name>stop</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[1:0]</bitRange>
+              <description>Selects the number of data bits per character that the peripheral will transmit and receive. + 0-5 data bits per character, + 1-6 data bits per character, + 2-7 data bits per character, + 3-8 data bits per character</description>
+              <name>dls</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0x10</addressOffset>
+          <description>Modem Control Register</description>
+          <displayName>Modem Control Register</displayName>
+          <name>mcr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[5:5]</bitRange>
+              <description>When FIFOs are enabled (FCR[0]), the Auto Flow Control enable bits are active. This enabled UART to</description>
+              <name>afce</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[4:4]</bitRange>
+              <description>This is used to put the UART into a diagnostic mode for test purposes. If UART mode is NOT active, bit [6] of the modem control register MCR is set to zero, data on the sout line is held high, while serial data output is looped back to the sin line, internally. In this mode all the interrupts are fully functional. Also, in loopback mode, the modem control inputs (dsr_n, cts_n, ri_n, dcd_n) are disconnected and the modem control outputs (dtr_n, rts_n, out1_n, out2_n) are loopedback to the inputs, internally.</description>
+              <name>loopback</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[3:3]</bitRange>
+              <description>This is used to directly control the user-designated out2_n output. The value written to this location is inverted and driven out on out2_n</description>
+              <name>out2</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[2:2]</bitRange>
+              <description>This is used to directly control the user-designated out1_n output. Te value written to this location is inverted and driven out on out1_n</description>
+              <name>out1</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[1:1]</bitRange>
+              <description>This is used to directly control the Request to Send (rts_n) output. The Request to Send (rts_n) output is used to inform the modem or data set that the UART is ready to exchange data. When Auto RTS Flow Control is not enabled (MCR[5] set to zero), the rts_n signal is set low by programming this register to a high. If Auto Flow Control is active (MCR[5] set to 1) and FIFO's enable (FCR[0] set to 1), the rts_n output is controlled in the same way, but is also gated with the receiver FIFO threshold trigger (rts_n is inactive high when above the threshold). Te rts_n signal will be de-asserted when this register is set low.</description>
+              <name>rts</name>
+            </field>
+            <field>
+              <access>read-write</access>
+              <bitRange>[0:0]</bitRange>
+              <description>This is used to directly control the Data Terminal Ready output. The value written to this location is inverted and driven out on uart_dtr_n. The Data Terminal Ready output is used to inform the modem or data set that the UART is ready to establish communications.</description>
+              <name>dtr</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-only</access>
+          <addressOffset>0x14</addressOffset>
+          <description>Line Status Register</description>
+          <displayName>Line Status Register</displayName>
+          <name>lsr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000060</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-only</access>
+              <bitRange>[7:7]</bitRange>
+              <description>This bit is only relevant when FIFO's are enabled (FCR[0] set to one). This is used to indicate if there is at least one parity error, framing error, or break indication in the FIFO. This bit is cleared when the LSR is read and the character with the error is at the top of the receiver FIFO and there are no subsequent errors in the FIFO.</description>
+              <name>rfe</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[6:6]</bitRange>
+              <description>If in FIFO mode and FIFO's enabled (FCR[0] set to one), this bit is set whenever the Transmitter Shift Register and the FIFO are both empty. If FIFO's are disabled, this bit is set whenever the Transmitter Holding Register and the Transmitter Shift Register are both empty. Indicator is cleared when new data is written into the THR or Transmit FIFO.</description>
+              <name>temt</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[5:5]</bitRange>
+              <description>This bit indicates that the THR or Tx FIFO is empty. This bit is set when data is transferred from the THR or Tx FIFO to the transmitter shif register and no new data has been written to the THR or Tx FIFO. This also causes a THRE Interrupt to execute, if the THRE Interrupt is enabled.</description>
+              <name>thre</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[4:4]</bitRange>
+              <description>This is used to indicate the detection of a break sequence on the serial input data. Set whenever the serial input, sin, is held in a logic 0 state for longer than the sum of start time + data bits + parity + stop bits. A break condition on serial input causes one and only one character, consisting of all zeros, to be received by the UART. Te character associated with the break condition is carried through the FIFO and is revealed when the character is at the top of the FIFO. This bit always stays in sync with the associated character in RBR. If the current associated character is read through RBR, this bit will be updated to be in sync with the next character in RBR. Reading the LSR clears the BI bit.</description>
+              <name>bi</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[3:3]</bitRange>
+              <description>This is used to indicate the occurrence of a framing error in the receiver. A framing error occurs when the receiver does not detect a valid STOP bit in the received data. In the FIFO mode, since the framing error is associated with a character received, it is revealed when the character with the framing error is at the top of the FIFO. When a framing error occurs the UART will try to resynchronize. It does this by assuming that the error was due to the start bit of the next character and then continues receiving the other bit data, and/or parity and stop. It should be noted that the Framing Error (FE) bit(LSR[3]) will be set if a break interrupt has occurred, as indicated by a Break Interrupt BIT bit (LSR[4]). This bit always stays in sync with the associated character in RBR. If the current associated character is read through RBR, this bit will be updated to be in sync with the next character in RBR. Reading the LSR clears the FE bit.</description>
+              <name>fe</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[2:2]</bitRange>
+              <description>This is used to indicate the occurrence of a parity error in the receiver if the Parity Enable (PEN) bit (LCR[3]) is set. Since the parity error is associated with a character received, it is revealed when the character with the parity error arrives at the top of the FIFO. It should be noted that the Parity Error (PE) bit (LSR[2]) will be set if a break interrupt has occurred, as indicated by Break Interrupt (BI) bit (LSR[4]). In this situation, the Parity Error bit is set depending on the combination of EPS (LCR[4]) and DLS (LCR[1:0]). This bit always stays in sync with the associated character in RBR. If the current associated character is read through RBR, this bit will be updated to be in sync with the next character in RBR. Reading the LSR clears the PE bit.</description>
+              <name>pen</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[1:1]</bitRange>
+              <description>This is used to indicate the occurrence of an overrun error. This occurs if a new data character was received before the previous data was read. In the non-FIFO mode, the OE bit is set when a new character arrives in the receiver before the previous character was read from the RBR. When this happens, the data in the RBR is overwritten. In the FIFO mode, an overrun error occurs when the FIFO is full and new character arrives at the receiver. The data in the FIFO is retained and the data in the receive shif register is lost.Reading the LSR clears the OE bit.</description>
+              <name>oe</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[0:0]</bitRange>
+              <description>This is used to indicate that the receiver contains at least one character in the RBR or the receiver FIFO. This bit is cleared when the RBR is read in the nonFIFO mode, or when the receiver FIFO is empty, in the FIFO mode.</description>
+              <name>dr</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-only</access>
+          <addressOffset>0x18</addressOffset>
+          <description>Modem Status Register</description>
+          <displayName>Modem Status Register</displayName>
+          <name>msr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-only</access>
+              <bitRange>[7:7]</bitRange>
+              <description>This bit is the complement of the modem control line (dcd_n). This bit is used to indicate the current state of dcd_n. When the Data Carrier Detect input (dcd_n) is asserted it is an indication that the carrier has been detected by the modem or data set.</description>
+              <name>dcd</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[6:6]</bitRange>
+              <description>This bit is the complement of modem control line (ri_n). This bit is used to indicate the current state of ri_n. When the Ring Indicator input (ri_n) is asserted it is an indication that a telephone ringing signal has been received by the modem or data set.</description>
+              <name>ri</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[5:5]</bitRange>
+              <description>This bit is the complement of modem control line dsr_n. This bit is used to indicate the current state of dsr_n. When the Data Set Ready input (dsr_n) is asserted it is an indication that the modem or data set is ready to establish communications with the uart.</description>
+              <name>dsr</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[4:4]</bitRange>
+              <description>This bit is the complement of modem control line cts_n. This bit is used to indicate the current state of cts_n. When the Clear to Send input (cts_n) is asserted it is an indication that the modem or data set is ready to exchange data with the uart.</description>
+              <name>cts</name>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[3:3]</bitRange>
+              <description>This is used to indicate that the modem control line dcd_n has changed since the last time the MSR was read. Reading the MSR clears the DDCD bit. Note: If the DDCD bit is not set and the dcd_n signal is asserted (low) and a reset occurs (software or otherwise), then the DDCD bit will get set when the reset is removed if the dcd_n signal remains asserted.</description>
+              <name>ddcd</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[2:2]</bitRange>
+              <description>This is used to indicate that a change on the input ri_n (from an active low, to an inactive high state) has occurred since the last time the MSR was read. Reading the MSR clears the TERI bit.</description>
+              <name>teri</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[1:1]</bitRange>
+              <description>This is used to indicate that the modem control line dsr_n has changed since the last time the MSR was read. Reading the MSR clears the DDSR bit. Note: If the DDSR bit is not set and the dsr_ n signal is asserted (low) and a reset occurs (software or otherwise), then the DDSR bit will get set when the reset is removed if the dsr_n signal remains asserted.</description>
+              <name>ddsr</name>
+              <readAction>clear</readAction>
+            </field>
+            <field>
+              <access>read-only</access>
+              <bitRange>[0:0]</bitRange>
+              <description>This is used to indicate that the modem control line cts_n has changed since the last time the MSR was read. Reading the MSR clears the DCTS bit. Note: If the DCTS bit is not set and the cts_n signal is asserted (low) and a reset occurs (software or otherwise), then the DCTS bit will get set when the reset is removed if the cts_n signal remains asserted.</description>
+              <name>dcts</name>
+              <readAction>clear</readAction>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0x1C</addressOffset>
+          <description>Scratchpad Register</description>
+          <displayName>Scratchpad Register</displayName>
+          <name>scr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[7:0]</bitRange>
+              <description>This register is for programmers to use as a temporary storage space.</description>
+              <name>scr</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0x100</addressOffset>
+          <description>Additional Features Register</description>
+          <displayName>Additional Features Register</displayName>
+          <name>afr</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[0:0]</bitRange>
+              <description>This bit controls the Tx FIFO Low Watermark feature. This feature requires FIFO to be enabled (FCR[0]). When enabled, the UART will send a Transmit Holding Register Empty status interrupt when the Transmit FIFO level is at or below the value stored in tx_low. Legal values for tx_low can range from zero up to depth of FIFO minus two. UART behavior is undefined when tx_low is set to illegal values. + 1 - Transmit FIFO Low Watermark is set by tx_ low + 0 - Transmit FIFO Low Watermark is unset This value must only be changed when the Transmit FIFO is empty or before FIFO is enabled (FCR[0]). This register is meant to be changed during UART initialization before active traffic is sent. The Transmit FIFO should be reset using FCR[2] after any changes to this value.</description>
+              <name>afr</name>
+            </field>
+          </fields>
+        </register>
+        <register>
+          <access>read-write</access>
+          <addressOffset>0x104</addressOffset>
+          <description>Transmit FIFO Low Watermaker Register</description>
+          <displayName>Transmit FIFO Low Watermaker Register</displayName>
+          <name>tx_low</name>
+          <resetMask>0xffffffff</resetMask>
+          <resetValue>0x00000000</resetValue>
+          <size>32</size>
+          <fields>
+            <field>
+              <access>read-write</access>
+              <bitRange>[8:0]</bitRange>
+              <description>Set the Transmit FIFO Low Watermark Value. The lowest legal value is zero The highest legal value is two less than the FIFO Depth This value must only be changed when the Transmit FIFO is empty or before FIFO is enabled (FCR[0]).</description>
+              <name>value</name>
+            </field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+  </peripherals>
+</device>

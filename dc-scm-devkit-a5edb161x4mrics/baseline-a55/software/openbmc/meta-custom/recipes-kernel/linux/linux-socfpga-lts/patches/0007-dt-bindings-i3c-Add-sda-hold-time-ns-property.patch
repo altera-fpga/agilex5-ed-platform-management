@@ -1,0 +1,32 @@
+From d94f5c26786d1d26debc42a06ec096706adaa193 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Tue, 23 Jun 2026 17:17:24 -0400
+Subject: [PATCH 07/24] dt-bindings: i3c: Add sda-hold-time-ns property
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+---
+ Documentation/devicetree/bindings/i3c/i3c.yaml | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/i3c/i3c.yaml b/Documentation/devicetree/bindings/i3c/i3c.yaml
+index e25fa72fd785..e292fec14870 100644
+--- a/Documentation/devicetree/bindings/i3c/i3c.yaml
++++ b/Documentation/devicetree/bindings/i3c/i3c.yaml
+@@ -55,6 +55,14 @@ properties:
+ 
+       May not be supported by all controllers.
+ 
++  sda-hold-time-ns:
++    description: |
++      Hold time of SDA with respect to SCL for I3C and I2C transfers. When
++      undefined, the default should be not to modify the current hardware
++      setting.
++
++      May not be supported by all controllers.
++
+   mctp-controller:
+     type: boolean
+     description: |
+-- 
+2.43.7
+

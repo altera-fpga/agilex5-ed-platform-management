@@ -1,0 +1,60 @@
+From 2b64f2174d4c338aebcefe11f2ef5000e7886942 Mon Sep 17 00:00:00 2001
+From: Sebastian Mroz <smroz@antmicro.com>
+Date: Wed, 14 Oct 2026 10:35:54 +0200
+Subject: [PATCH] sol: keep the console when leaving the page
+
+Leaving the SOL page closes the websocket and drops the terminal, and
+obmc-console doesn't replay old output to new clients. Keep the SOL
+page alive so the console keeps receiving output in the background.
+
+Upstream-Status: Pending
+Signed-off-by: Sebastian Mroz <smroz@antmicro.com>
+---
+ src/layouts/AppLayout.vue                             | 11 ++++++++++-
+ .../Operations/SerialOverLan/SerialOverLanConsole.vue |  8 ++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/src/layouts/AppLayout.vue b/src/layouts/AppLayout.vue
+index d3fb377..3816476 100644
+--- a/src/layouts/AppLayout.vue
++++ b/src/layouts/AppLayout.vue
+@@ -8,7 +8,16 @@
+     />
+     <app-navigation class="app-navigation" />
+     <page-container class="app-content">
+-      <router-view ref="routerView" :key="routerKey" />
++      <!-- Keep SOL console when leaving the page -->
++      <router-view v-slot="{ Component }">
++        <keep-alive include="SerialOverLan" :max="1">
++          <component
++            :is="Component"
++            ref="routerView"
++            :key="`${Component?.type?.name}-${routerKey}`"
++          />
++        </keep-alive>
++      </router-view>
+       <!-- Scroll to top button -->
+       <button-back-to-top />
+     </page-container>
+diff --git a/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue b/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
+index a75595c..6801275 100644
+--- a/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
++++ b/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
+@@ -86,6 +86,14 @@ export default {
+   mounted() {
+     this.openTerminal();
+   },
++  // Refit when coming back to the page
++  activated() {
++    window.addEventListener('resize', this.resizeConsoleWindow);
++    this.resizeConsoleWindow();
++  },
++  deactivated() {
++    window.removeEventListener('resize', this.resizeConsoleWindow);
++  },
+   beforeUnmount() {
+     window.removeEventListener('resize', this.resizeConsoleWindow);
+     this.closeTerminal();
+-- 
+2.55.0
+

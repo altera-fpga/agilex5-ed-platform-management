@@ -1,0 +1,34 @@
+{
+    "gpio_configs": [
+        {
+            "Name": "PowerOut",
+            "LineName": "POWER_OUT",
+            "Type": "GPIO",
+            "Polarity": "ActiveHigh"
+        },
+        {
+            "Name": "ResetOut",
+            "LineName": "RESET_OUT",
+            "Type": "GPIO",
+            "Polarity": "ActiveHigh"
+        },
+        {
+            "Name": "PowerOk",
+            "LineName": "PS_PWROK",
+            "Type": "GPIO",
+            "Polarity": "ActiveHigh"
+        },
+        {
+            "Name": "PowerButton",
+            "LineName": "POWER_BUTTON",
+            "Type": "GPIO",
+            "Polarity": "ActiveLow"
+        },
+        {
+            "Name": "ResetButton",
+            "LineName": "RESET_BUTTON",
+            "Type": "GPIO",
+            "Polarity": "ActiveLow"
+        }
+    ]
+}

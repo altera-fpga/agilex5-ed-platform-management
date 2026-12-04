@@ -29,7 +29,7 @@ This is only applicable if the feature is enabled.
 - Software-selectable I3C / EMAC0 I2C on the Altera Sensor Board SDA/SCL pads
 
 ## Dependency
-* Altera Quartus Prime 26.3
+* Altera Quartus Prime 26.3 + patch 0.18,0.19
 * Supported Altera Development Kit
   - Agilex 5 FPGA E-Series 013B Development Kit DK-A5E013BM16AEA
   - Agilex 3 FPGA and SoC C-Series Development Kit DK-A3W135BM16AEA
@@ -42,7 +42,7 @@ This is only applicable if the feature is enabled.
 
 Several tools are required to be in the path.
 
-* Altera Quartus Prime 26.3
+* Altera Quartus Prime 26.3 + patch 0.18, 0.19
 * Python 3.11.5 (only required when using command line to build)
 
 ### Example Setup for Altera Quartus Prime tools
@@ -99,3 +99,10 @@ Platform index: [dk-a3w135bm16aea-omnimc-sensor](dk-a3w135bm16aea-omnimc-sensor/
 
 * [dk-a3w135bm16aea-omnimc-sensor/bmc-demo](dk-a3w135bm16aea-omnimc-sensor/bmc-demo/README.md) :
   HPS OmniMC / OpenBMC System Example Design for the A3W135 Development Kit with Altera Sensor Board.
+
+### OmniMC DC-SCM
+
+Platform index: [dc-scm-devkit-a5edb161x4mrics](dc-scm-devkit-a5edb161x4mrics/README.md)
+
+* [dc-scm-devkit-a5edb161x4mrics/baseline-a55](dc-scm-devkit-a5edb161x4mrics/baseline-a55/README.md) :
+  Baseline-A55 OmniMC DC-SCM design. This design boots from Arm Cortex-A55 core 0 processor.

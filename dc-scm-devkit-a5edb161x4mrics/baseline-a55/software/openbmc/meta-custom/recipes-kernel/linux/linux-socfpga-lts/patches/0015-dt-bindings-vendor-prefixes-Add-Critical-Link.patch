@@ -1,0 +1,26 @@
+From 4423e45e33b98b3af6eddee0f804613231b7d45d Mon Sep 17 00:00:00 2001
+From: Michael Williamson <michael.williamson@criticallink.com>
+Date: Wed, 26 Jun 2024 13:57:50 -0400
+Subject: [PATCH 15/24] dt-bindings: vendor-prefixes: Add Critical Link
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+---
+ Documentation/devicetree/bindings/vendor-prefixes.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+index f1d1882009ba..7fc35eb70a47 100644
+--- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
++++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+@@ -323,6 +323,8 @@ patternProperties:
+     description: Cisco Systems, Inc.
+   "^cix,.*":
+     description: CIX Technology Group Co., Ltd.
++  "^cl,.*":
++    description: Critical Link, LLC
+   "^clockwork,.*":
+     description: Clockwork Tech LLC
+   "^cloos,.*":
+-- 
+2.43.7
+

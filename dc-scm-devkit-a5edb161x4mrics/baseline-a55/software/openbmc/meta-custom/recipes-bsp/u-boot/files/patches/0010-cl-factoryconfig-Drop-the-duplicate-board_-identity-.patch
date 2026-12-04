@@ -1,0 +1,45 @@
+From 212fd7652b56cdf76f38b1400d085253f970be7c Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 7 Aug 2026 16:48:44 -0400
+Subject: [PATCH 10/13] cl: factoryconfig: Drop the duplicate board_* identity
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ variables
+
+---
+ board/cl/common/common_init.c | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/board/cl/common/common_init.c b/board/cl/common/common_init.c
+index f1209523348..c3f8da7744b 100644
+--- a/board/cl/common/common_init.c
++++ b/board/cl/common/common_init.c
+@@ -82,17 +82,15 @@ int board_late_init(void)
+ 
+ 	/* Set the clboardname variable */
+ 	env_set("clboardname", get_board_name());
+-	env_set("board_name", get_board_name());
++
+ 	/* Set the clmodelnum variable to what is set in the factory config */
+ 	strncpy(safe_string, (char *)factory_config_block.ModelNumber, sizeof(factory_config_block.ModelNumber));
+ 	safe_string[sizeof(factory_config_block.ModelNumber)] = 0;
+ 	env_set("clmodelnum", safe_string);
+-	env_set("board_model", safe_string);
+ 
+ 	/* Set the clserialnum variable to what is set in the factory config */
+ 	sprintf(safe_string, "%d", factory_config_block.SerialNumber);
+ 	env_set("clserialnum", safe_string);
+-	env_set("board_serialno", safe_string);
+ 
+ 	/* Set the clpartnum variable to what is set in the generic block data */
+ 	PartNumberBlock *partnum = get_part_number();
+@@ -101,7 +99,6 @@ int board_late_init(void)
+ 		strncpy(safe_string, (char *)partnum->PartNumber, sizeof(safe_string));
+ 		safe_string[sizeof(partnum->PartNumber)] = 0;
+ 		env_set("clpartnum", safe_string);
+-		env_set("board_partno", safe_string);
+ 	}
+ 	
+ 	return 0;
+-- 
+2.43.7
+

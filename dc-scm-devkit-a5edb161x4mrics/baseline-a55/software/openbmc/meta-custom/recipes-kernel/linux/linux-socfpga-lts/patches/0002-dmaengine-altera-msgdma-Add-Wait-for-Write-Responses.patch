@@ -1,0 +1,54 @@
+From 94b2e5ffa970503a31e2f30075312bf30f8e0d3a Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 1 May 2026 16:26:41 -0400
+Subject: [PATCH 02/24] dmaengine: altera-msgdma: Add Wait for Write Responses
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ Support
+
+This allows support for the wait for write responses bit in the descriptor. If
+enabled in the mSGDMA it will wait for the write responses from the memory
+transaction to complete before notifying the host.
+
+This is done in the msgdma_prep_slave_sg after the while loop which may create
+multiple descriptors if it needs to (E.g. transfer length too large). Therefore,
+this bit will only be set on the last descriptor.
+
+This bit is ignored if Enable Write Responses is not enabled.
+---
+ drivers/dma/altera-msgdma.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/dma/altera-msgdma.c b/drivers/dma/altera-msgdma.c
+index 4af28d8e3cb0..3d1c6d986599 100644
+--- a/drivers/dma/altera-msgdma.c
++++ b/drivers/dma/altera-msgdma.c
+@@ -63,6 +63,7 @@ struct msgdma_extended_desc {
+ #define MSGDMA_DESC_CTL_EARLY_IRQ	BIT(15)
+ #define MSGDMA_DESC_CTL_TR_ERR_IRQ	GENMASK(23, 16)
+ #define MSGDMA_DESC_CTL_EARLY_DONE	BIT(24)
++#define MSGDMA_DESC_CTL_WAIT_RESP	BIT(25)
+ 
+ /*
+  * Writing "1" the "go" bit commits the entire descriptor into the
+@@ -394,7 +395,7 @@ msgdma_prep_slave_sg(struct dma_chan *dchan, struct scatterlist *sgl,
+ 	struct msgdma_device *mdev = to_mdev(dchan);
+ 	struct dma_slave_config *cfg = &mdev->slave_cfg;
+ 	struct msgdma_sw_desc *new, *first = NULL;
+-	void *desc = NULL;
++	struct msgdma_extended_desc *desc = NULL;
+ 	size_t len, avail;
+ 	dma_addr_t dma_dst, dma_src;
+ 	u32 desc_cnt = 0, i;
+@@ -453,6 +454,9 @@ msgdma_prep_slave_sg(struct dma_chan *dchan, struct scatterlist *sgl,
+ 		}
+ 	}
+ 
++	if (dir == DMA_DEV_TO_MEM)
++		desc->control |= MSGDMA_DESC_CTL_WAIT_RESP;
++
+ 	msgdma_desc_config_eod(desc);
+ 	first->async_tx.flags = flags;
+ 
+-- 
+2.43.7
+

@@ -26,7 +26,7 @@
 
 # Quartus version assignments
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 24.3.0
-set_global_assignment -name LAST_QUARTUS_VERSION "26.1.1 Pro Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 SP0.04,0.08,0.11,0.12,0.13,0.18,0.19 Pro Edition"
 
 
 # Device properties
@@ -78,6 +78,7 @@ set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"
 
 
 # Pin location and IO standard assignments
+# Keep each peripheral's pin and electrical constraints in its own block.
 # Clocks, resets, GPIO
 # pll_refclk_100 is sourced from FPGA_FABRIC_TOD_CLK (125 MHz @ N1); sys_pll outclk remains 100 MHz.
 set_location_assignment PIN_N1 -to pll_refclk_100
@@ -212,7 +213,7 @@ set_location_assignment PIN_C11 -to emif_hps_emif_mem_0_mem_dqs_c[2]
 set_location_assignment PIN_E14 -to emif_hps_emif_oct_0_oct_rzqin
 set_location_assignment PIN_A7 -to emif_hps_emif_ref_clk_0_clk
 
-# OpenBMC
+# OpenBMC pin locations
 set_location_assignment PIN_AJ24 -to i3c_sda
 set_location_assignment PIN_AJ23 -to i3c_scl
 set_location_assignment PIN_AH21 -to i3c_pu
@@ -246,6 +247,7 @@ set_location_assignment PIN_AJ27 -to ugpio[11]
 set_location_assignment PIN_AK24 -to ugpio[12]
 set_location_assignment PIN_AH26 -to ugpio[13]
 
+# OpenBMC electrical assignments
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to i3c_sda -entity baseline_a55
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to i3c_scl -entity baseline_a55
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to i3c_pu -entity baseline_a55

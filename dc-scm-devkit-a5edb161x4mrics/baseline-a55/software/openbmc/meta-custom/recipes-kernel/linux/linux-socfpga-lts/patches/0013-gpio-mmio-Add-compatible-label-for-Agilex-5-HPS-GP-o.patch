@@ -1,0 +1,26 @@
+From f807a86d6289c8730d35a573b0c059ef421334a7 Mon Sep 17 00:00:00 2001
+From: Michael Williamson <michael.williamson@criticallink.com>
+Date: Thu, 20 Jun 2024 09:18:15 -0400
+Subject: [PATCH 13/24] gpio: mmio: Add compatible label for Agilex-5 HPS GP
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ out/in
+
+---
+ drivers/gpio/gpio-mmio.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/gpio/gpio-mmio.c b/drivers/gpio/gpio-mmio.c
+index 7d6dd36cf1ae..694c7aa52305 100644
+--- a/drivers/gpio/gpio-mmio.c
++++ b/drivers/gpio/gpio-mmio.c
+@@ -731,6 +731,7 @@ static void __iomem *bgpio_map(struct platform_device *pdev,
+ }
+ 
+ static const struct of_device_id bgpio_of_match[] = {
++	{ .compatible = "altr,agilex5-gpio"},
+ 	{ .compatible = "brcm,bcm6345-gpio" },
+ 	{ .compatible = "wd,mbl-gpio" },
+ 	{ .compatible = "ni,169445-nand-gpio" },
+-- 
+2.43.7
+

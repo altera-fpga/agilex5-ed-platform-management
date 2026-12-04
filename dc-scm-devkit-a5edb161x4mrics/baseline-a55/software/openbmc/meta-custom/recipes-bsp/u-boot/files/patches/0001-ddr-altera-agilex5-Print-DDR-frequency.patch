@@ -1,0 +1,118 @@
+From 07d25773fd92e6dfddd64ee187d952339ee3d99d Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Fri, 14 Nov 2025 12:19:02 -0500
+Subject: [PATCH 01/13] ddr: altera: agilex5: Print DDR frequency
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+
+---
+ drivers/ddr/altera/iossm_mailbox.c | 37 ++++++++++++++++++++++++++++++
+ drivers/ddr/altera/iossm_mailbox.h |  2 ++
+ drivers/ddr/altera/sdram_agilex5.c | 10 +++++++-
+ 3 files changed, 48 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/ddr/altera/iossm_mailbox.c b/drivers/ddr/altera/iossm_mailbox.c
+index 3156cb9d4b6..0f17b4fdfb6 100644
+--- a/drivers/ddr/altera/iossm_mailbox.c
++++ b/drivers/ddr/altera/iossm_mailbox.c
+@@ -47,6 +47,8 @@
+ #define IOSSM_MEM_INTF_INFO_1_OFFSET			0x280
+ #define IOSSM_MEM_TECHNOLOGY_INTF0_OFFSET		0x210
+ #define IOSSM_MEM_TECHNOLOGY_INTF1_OFFSET		0x290
++#define IOSSM_MEMCLK_FREQ_INTF0_OFFSET			0x220
++#define IOSSM_MEMCLK_FREQ_INTF1_OFFSET			0x2A0
+ #define IOSSM_MEM_WIDTH_INFO_INTF0_OFFSET		0x230
+ #define IOSSM_MEM_WIDTH_INFO_INTF1_OFFSET		0x2B0
+ #define IOSSM_MEM_TOTAL_CAPACITY_INTF0_OFFSET		0x234
+@@ -559,6 +561,41 @@ err:
+ 	return ret;
+ }
+ 
++int get_mem_freq(struct io96b_info *io96b_ctrl)
++{
++	int i, j, ret = 0;
++	u32 memclk_freq_intf;
++
++	u32 memclk_freq_intf_offset[MAX_MEM_INTERFACE_SUPPORTED] = {
++		IOSSM_MEMCLK_FREQ_INTF0_OFFSET,
++		IOSSM_MEMCLK_FREQ_INTF1_OFFSET
++	};
++
++	io96b_ctrl->freq = -1;
++
++	/* Get frequency for all memory interface(s) */
++	for (i = 0; i < io96b_ctrl->num_instance; i++) {
++		for (j = 0; j < io96b_ctrl->io96b[i].mb_ctrl.num_mem_interface; j++) {
++			memclk_freq_intf = readl(io96b_ctrl->io96b[i].io96b_csr_addr +
++						    memclk_freq_intf_offset[j]);
++
++			if (io96b_ctrl->freq != -1
++				&& io96b_ctrl->freq != memclk_freq_intf) {
++				printf("%s: Mismatched DDR frequency on IO96B_%d\n",
++				       __func__, i);
++
++				ret = -EINVAL;
++				goto err;
++			}
++
++			io96b_ctrl->freq = memclk_freq_intf;
++		}
++	}
++
++err:
++	return ret;
++}
++
+ int get_mem_width_info(struct io96b_info *io96b_ctrl)
+ {
+ 	int i, j, ret = 0;
+diff --git a/drivers/ddr/altera/iossm_mailbox.h b/drivers/ddr/altera/iossm_mailbox.h
+index 02d1db28e20..a4312062b92 100644
+--- a/drivers/ddr/altera/iossm_mailbox.h
++++ b/drivers/ddr/altera/iossm_mailbox.h
+@@ -121,6 +121,7 @@ struct io96b_info {
+ 	bool ecc_status;
+ 	bool inline_ecc;
+ 	phys_size_t overall_size;
++	u32 freq;
+ 	struct io96b_instance io96b[MAX_IO96B_SUPPORTED];
+ 	bool ckgen_lock;
+ 	u8 num_port;
+@@ -135,6 +136,7 @@ void io96b_mb_init(struct io96b_info *io96b_ctrl);
+ int io96b_cal_status(phys_addr_t addr);
+ void init_mem_cal(struct io96b_info *io96b_ctrl);
+ int get_mem_technology(struct io96b_info *io96b_ctrl);
++int get_mem_freq(struct io96b_info *io96b_ctrl);
+ int get_mem_width_info(struct io96b_info *io96b_ctrl);
+ int ecc_enable_status(struct io96b_info *io96b_ctrl);
+ int bist_mem_init_start(struct io96b_info *io96b_ctrl);
+diff --git a/drivers/ddr/altera/sdram_agilex5.c b/drivers/ddr/altera/sdram_agilex5.c
+index ee66c72157a..140bda5541d 100644
+--- a/drivers/ddr/altera/sdram_agilex5.c
++++ b/drivers/ddr/altera/sdram_agilex5.c
+@@ -284,6 +284,13 @@ int sdram_mmr_init_full(struct udevice *dev)
+ 		goto err;
+ 	}
+ 
++	ret = get_mem_freq(io96b_ctrl);
++	if (ret) {
++		printf("DDR: Failed to get DDR frequency\n");
++
++		goto err;
++	}
++
+ 	ret = get_mem_width_info(io96b_ctrl);
+ 	if (ret) {
+ 		printf("DDR: Failed to get DDR size\n");
+@@ -363,7 +370,8 @@ int sdram_mmr_init_full(struct udevice *dev)
+ 		gd->ram_size = hw_size;
+ 	}
+ 
+-	printf("%s: %lld MiB\n", io96b_ctrl->ddr_type, gd->ram_size >> 20);
++	printf("%s: %lld MiB at %u kHz\n", io96b_ctrl->ddr_type,
++	       gd->ram_size >> 20, io96b_ctrl->freq);
+ 
+ 	/* Is HPS cold or warm reset? If yes, Skip full memory initialization if ECC
+ 	 *  enabled to preserve memory content
+-- 
+2.43.7
+
