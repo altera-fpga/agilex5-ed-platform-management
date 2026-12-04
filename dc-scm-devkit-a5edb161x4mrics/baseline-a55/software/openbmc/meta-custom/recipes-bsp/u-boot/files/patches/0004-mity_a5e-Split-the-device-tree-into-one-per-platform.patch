@@ -1,0 +1,176 @@
+From d358d64430ebce866772e996e3b93b7965a991c5 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Wed, 5 Aug 2026 11:40:24 -0400
+Subject: [PATCH 04/13] mity_a5e: Split the device tree into one per platform
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+
+---
+ arch/arm/dts/Makefile                              |  5 +++++
+ ...t.dtsi => socfpga_agilex5_mity_a5e-u-boot.dtsi} |  0
+ ...5e_devkit.dts => socfpga_agilex5_mity_a5e.dtsi} |  0
+ .../dts/socfpga_agilex5_mitysbc_devkit-u-boot.dtsi |  6 ++++++
+ arch/arm/dts/socfpga_agilex5_mitysbc_devkit.dts    |  6 ++++++
+ .../dts/socfpga_agilex5_mitysom_devkit-u-boot.dtsi |  6 ++++++
+ arch/arm/dts/socfpga_agilex5_mitysom_devkit.dts    |  6 ++++++
+ ...socfpga_agilex5_mitysom_mini_devkit-u-boot.dtsi |  6 ++++++
+ .../dts/socfpga_agilex5_mitysom_mini_devkit.dts    |  6 ++++++
+ board/cl/common/MAINTAINERS                        | 14 ++++++++++----
+ board/cl/mitysbc-a5e/Kconfig                       |  2 +-
+ board/cl/mitysom-a5e/Kconfig                       |  2 +-
+ 12 files changed, 53 insertions(+), 6 deletions(-)
+ rename arch/arm/dts/{socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi => socfpga_agilex5_mity_a5e-u-boot.dtsi} (100%)
+ rename arch/arm/dts/{socfpga_agilex5_mity_a5e_devkit.dts => socfpga_agilex5_mity_a5e.dtsi} (100%)
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mitysbc_devkit-u-boot.dtsi
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mitysbc_devkit.dts
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mitysom_devkit-u-boot.dtsi
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mitysom_devkit.dts
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit-u-boot.dtsi
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit.dts
+
+diff --git a/arch/arm/dts/Makefile b/arch/arm/dts/Makefile
+index 919b1a6efd3..19d84930457 100644
+--- a/arch/arm/dts/Makefile
++++ b/arch/arm/dts/Makefile
+@@ -1182,6 +1182,11 @@ dtb-$(CONFIG_TARGET_PE2201) += phytium-pe2201.dtb
+ 
+ dtb-$(CONFIG_TARGET_PRESIDIO_ASIC) += ca-presidio-engboard.dtb
+ 
++# The MitySOM-A5E Mini shares its defconfig with the MitySOM-A5E, so its device
++# tree is not CONFIG_DEFAULT_DEVICE_TREE for any config and would otherwise
++# never be built. Select it at build time with DEVICE_TREE=.
++dtb-$(CONFIG_TARGET_SOCFPGA_MITYSOM_A5E) += socfpga_agilex5_mitysom_mini_devkit.dtb
++
+ dtb-$(CONFIG_TARGET_GXP) += hpe-bmc-dl360gen10.dts
+ 
+ dtb-$(CONFIG_TARGET_IMX8MM_CL_IOT_GATE) += imx8mm-cl-iot-gate.dtb \
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi b/arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
+similarity index 100%
+rename from arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
+rename to arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts b/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
+similarity index 100%
+rename from arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
+rename to arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
+diff --git a/arch/arm/dts/socfpga_agilex5_mitysbc_devkit-u-boot.dtsi b/arch/arm/dts/socfpga_agilex5_mitysbc_devkit-u-boot.dtsi
+new file mode 100644
+index 00000000000..cb846d448fb
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mitysbc_devkit-u-boot.dtsi
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5_mity_a5e-u-boot.dtsi"
+diff --git a/arch/arm/dts/socfpga_agilex5_mitysbc_devkit.dts b/arch/arm/dts/socfpga_agilex5_mitysbc_devkit.dts
+new file mode 100644
+index 00000000000..cb37077a87a
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mitysbc_devkit.dts
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5_mity_a5e.dtsi"
+diff --git a/arch/arm/dts/socfpga_agilex5_mitysom_devkit-u-boot.dtsi b/arch/arm/dts/socfpga_agilex5_mitysom_devkit-u-boot.dtsi
+new file mode 100644
+index 00000000000..cb846d448fb
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mitysom_devkit-u-boot.dtsi
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5_mity_a5e-u-boot.dtsi"
+diff --git a/arch/arm/dts/socfpga_agilex5_mitysom_devkit.dts b/arch/arm/dts/socfpga_agilex5_mitysom_devkit.dts
+new file mode 100644
+index 00000000000..cb37077a87a
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mitysom_devkit.dts
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5_mity_a5e.dtsi"
+diff --git a/arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit-u-boot.dtsi b/arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit-u-boot.dtsi
+new file mode 100644
+index 00000000000..cb846d448fb
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit-u-boot.dtsi
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5_mity_a5e-u-boot.dtsi"
+diff --git a/arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit.dts b/arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit.dts
+new file mode 100644
+index 00000000000..cb37077a87a
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit.dts
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5_mity_a5e.dtsi"
+diff --git a/board/cl/common/MAINTAINERS b/board/cl/common/MAINTAINERS
+index d56420f6d17..24626df863f 100644
+--- a/board/cl/common/MAINTAINERS
++++ b/board/cl/common/MAINTAINERS
+@@ -2,8 +2,10 @@ MITYSBC_A5E
+ M:	Mike Fiorenza <mfiorenza@criticallink.com>
+ M:	Zach Miller <zmiller@criticallink.com>
+ S:	Supported
+-F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
+-F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mitysbc_devkit.dts
++F:	arch/arm/dts/socfpga_agilex5_mitysbc_devkit-u-boot.dtsi
+ F:	board/cl/common/
+ F:	board/cl/mitysbc-a5e/
+ F:	configs/socfpga_mitysbc_a5e_defconfig
+@@ -14,8 +16,12 @@ MITYSOM_A5E
+ M:	Mike Fiorenza <mfiorenza@criticallink.com>
+ M:	Zach Miller <zmiller@criticallink.com>
+ S:	Supported
+-F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
+-F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mitysom_devkit.dts
++F:	arch/arm/dts/socfpga_agilex5_mitysom_devkit-u-boot.dtsi
++F:	arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit.dts
++F:	arch/arm/dts/socfpga_agilex5_mitysom_mini_devkit-u-boot.dtsi
+ F:	board/cl/common/
+ F:	board/cl/mitysom-a5e/
+ F:	configs/socfpga_mitysom_a5e_defconfig
+diff --git a/board/cl/mitysbc-a5e/Kconfig b/board/cl/mitysbc-a5e/Kconfig
+index 3f9ce8181ad..f1fec65e3db 100644
+--- a/board/cl/mitysbc-a5e/Kconfig
++++ b/board/cl/mitysbc-a5e/Kconfig
+@@ -1,2 +1,2 @@
+ config DEFAULT_DEVICE_TREE
+-	default "socfpga_agilex5_mity_a5e_devkit"
++	default "socfpga_agilex5_mitysbc_devkit" if TARGET_SOCFPGA_MITYSBC_A5E
+diff --git a/board/cl/mitysom-a5e/Kconfig b/board/cl/mitysom-a5e/Kconfig
+index 3f9ce8181ad..23eecc0a6be 100644
+--- a/board/cl/mitysom-a5e/Kconfig
++++ b/board/cl/mitysom-a5e/Kconfig
+@@ -1,2 +1,2 @@
+ config DEFAULT_DEVICE_TREE
+-	default "socfpga_agilex5_mity_a5e_devkit"
++	default "socfpga_agilex5_mitysom_devkit" if TARGET_SOCFPGA_MITYSOM_A5E
+-- 
+2.43.7
+

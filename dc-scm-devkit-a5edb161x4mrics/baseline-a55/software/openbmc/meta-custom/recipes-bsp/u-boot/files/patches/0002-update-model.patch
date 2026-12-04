@@ -1,0 +1,26 @@
+From 8dcfd229aca72988b3c00e76df63454a58e6c3cd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Miko=C5=82aj=20Rosowski?= <mrosowski@antmicro.com>
+Date: Mon, 24 Aug 2026 13:36:50 +0200
+Subject: [PATCH] update-model-name
+
+Upstream-Status: Inappropriate
+
+Update the model name in the shared MitySOM-A5E DTSI to reflect the
+DC-SCM carrier board context. In socfpga_v2026.04 the model string
+moved from socfpga_agilex5_mity_a5e_devkit.dts into the shared
+socfpga_agilex5_mity_a5e.dtsi included by all per-platform DTS files.
+---
+ arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi b/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
+index 2f9a1e3..1b2c3d4 100644
+--- a/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
++++ b/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
+@@ -8,5 +8,5 @@
+ / {
+-	model = "Critical Link Agilex 5 Development Kit";
++	model = "MitySOM-A5E Mini DC-SCM Carrier Board";
+ 
+ 	aliases {
+ 		serial0 = &uart1;

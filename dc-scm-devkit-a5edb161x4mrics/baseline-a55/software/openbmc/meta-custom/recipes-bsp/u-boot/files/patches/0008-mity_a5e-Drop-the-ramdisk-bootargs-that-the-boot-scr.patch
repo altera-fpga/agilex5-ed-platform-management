@@ -1,0 +1,41 @@
+From 0b2e4d6389d90a26f0ce7646529374fb6d92aad6 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 7 Aug 2026 14:44:10 -0400
+Subject: [PATCH 08/13] mity_a5e: Drop the ramdisk bootargs that the boot
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ script overwrites
+
+---
+ configs/socfpga_mitysbc_a5e_defconfig | 2 --
+ configs/socfpga_mitysom_a5e_defconfig | 2 --
+ 2 files changed, 4 deletions(-)
+
+diff --git a/configs/socfpga_mitysbc_a5e_defconfig b/configs/socfpga_mitysbc_a5e_defconfig
+index 7482b4ca15e..b7cba7f335e 100644
+--- a/configs/socfpga_mitysbc_a5e_defconfig
++++ b/configs/socfpga_mitysbc_a5e_defconfig
+@@ -28,8 +28,6 @@ CONFIG_SPL_LOAD_FIT=y
+ CONFIG_SPL_LOAD_FIT_ADDRESS=0x82000000
+ CONFIG_QSPI_BOOT=y
+ CONFIG_BOOTDELAY=5
+-CONFIG_USE_BOOTARGS=y
+-CONFIG_BOOTARGS="console=ttyS0,115200 initrd=0x90000000 root=/dev/ram0 rw init=/sbin/init ramdisk_size=10000000 earlycon panic=-1 nosmp kvm-arm.mode=nvhe"
+ CONFIG_BOOTCOMMAND="load mmc 0:1 ${scriptaddr} ${scriptfile} && source ${scriptaddr}"
+ CONFIG_CYCLIC_MAX_CPU_TIME_US=1000
+ CONFIG_MISC_INIT_R=y
+diff --git a/configs/socfpga_mitysom_a5e_defconfig b/configs/socfpga_mitysom_a5e_defconfig
+index c4d06408a5c..d8a40e8ef34 100644
+--- a/configs/socfpga_mitysom_a5e_defconfig
++++ b/configs/socfpga_mitysom_a5e_defconfig
+@@ -28,8 +28,6 @@ CONFIG_SPL_LOAD_FIT=y
+ CONFIG_SPL_LOAD_FIT_ADDRESS=0x82000000
+ CONFIG_QSPI_BOOT=y
+ CONFIG_BOOTDELAY=5
+-CONFIG_USE_BOOTARGS=y
+-CONFIG_BOOTARGS="console=ttyS0,115200 initrd=0x90000000 root=/dev/ram0 rw init=/sbin/init ramdisk_size=10000000 earlycon panic=-1 nosmp kvm-arm.mode=nvhe"
+ CONFIG_BOOTCOMMAND="load mmc 0:1 ${scriptaddr} ${scriptfile} && source ${scriptaddr}"
+ CONFIG_CYCLIC_MAX_CPU_TIME_US=1000
+ CONFIG_MISC_INIT_R=y
+-- 
+2.43.7
+

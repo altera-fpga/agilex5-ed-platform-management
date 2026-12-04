@@ -1,0 +1,26 @@
+From a860876970a9876e60855adc9334af09aae34c3a Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Tue, 4 Aug 2026 16:44:51 -0400
+Subject: [PATCH 23/24] arm64: configs: mity_a5e: Enable the CL mSGDMA dma-buf
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ shim
+
+---
+ arch/arm64/configs/mity_a5e_devkit_defconfig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/configs/mity_a5e_devkit_defconfig b/arch/arm64/configs/mity_a5e_devkit_defconfig
+index 059a28c29158..822896c3a3a8 100644
+--- a/arch/arm64/configs/mity_a5e_devkit_defconfig
++++ b/arch/arm64/configs/mity_a5e_devkit_defconfig
+@@ -179,6 +179,7 @@ CONFIG_NVME_MULTIPATH=y
+ CONFIG_SRAM=y
+ CONFIG_ALTERA_SYSID=y
+ CONFIG_ALTERA_SOCFPGA_CONFIG=m
++CONFIG_CL_MSGDMA=m
+ CONFIG_EEPROM_AT24=m
+ CONFIG_EEPROM_AT25=m
+ CONFIG_UACCE=m
+-- 
+2.43.7
+

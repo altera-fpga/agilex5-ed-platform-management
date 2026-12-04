@@ -1,0 +1,40 @@
+From 839eff3d1d7389981b5738d412ad2697e92b2bbb Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Tue, 11 Aug 2026 12:51:33 -0400
+Subject: [PATCH 24/24] arm64: dts: intel: mity_a5e: Enable eMMC probing on the
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ MitySBC devkit
+
+---
+ .../boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts  | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts
+index 1df0483623a0..481fcc881f9a 100644
+--- a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts
+@@ -250,13 +250,19 @@ &i3c0 {
+ /delete-node/ &emmc_io_1v8_reg;
+ /delete-node/ &sd_io_1v8_reg;
+ 
+-/* TODO: eMMC support */
++/*
++ * The microSD socket and the eMMC share this controller through a TXS02612
++ * port expander, so only one is ever present and both must probe from this
++ * node. no-1-8-v is required for the microSD, whose side of the expander is
++ * 3.3V; being a per-node property it also costs the eMMC HS200. HS400 is
++ * out regardless, the eMMC's data strobe line isn't routed.
++ */
+ &mmc {
+ 	bus-width = <4>;
+ 	disable-wp;
+ 	no-1-8-v;
+-	no-mmc;
+ 	cap-sd-highspeed;
++	cap-mmc-highspeed;
+ 	max-frequency = <50000000>;
+ 	status = "okay";
+ };
+-- 
+2.43.7
+

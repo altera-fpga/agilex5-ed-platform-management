@@ -1,0 +1,174 @@
+From 3e800a250fe9960500115dc08c403ea5cdfa316c Mon Sep 17 00:00:00 2001
+From: Jason Westover <jwestover@nvidia.com>
+Date: Tue, 26 May 2026 23:59:10 -0500
+Subject: [PATCH] Downgrade xterm to v4 for bmcweb CSP compatibility
+
+@xterm/xterm v6 injects runtime <style> elements via DomRenderer
+_injectCss(), which violates bmcweb's style-src 'self' Content Security
+Policy and breaks the Serial Over LAN console in production.
+
+Revert to xterm 4.19.0 with matching xterm-addon-attach and
+xterm-addon-fit packages, and restore the pre-v6 import paths in
+SerialOverLanConsole.
+
+Import xterm.css in an unscoped style block so Vue scoped attribute
+selectors do not prevent xterm's helper textarea hiding rules from
+applying to dynamically created terminal DOM.
+
+Change-Id: Ifc34dd876c576e53a5253d9dd215b8e86e97fc26
+Signed-off-by: Jason Westover <jwestover@nvidia.com>
+
+Upstream-Status: Backport [https://github.com/openbmc/webui-vue/commit/3e800a250fe9960500115dc08c403ea5cdfa316c]
+---
+ package-lock.json                             | 56 ++++++++++---------
+ package.json                                  |  6 +-
+ .../SerialOverLan/SerialOverLanConsole.vue    | 18 +++---
+ 3 files changed, 41 insertions(+), 39 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index e420bc0f2d..114ab0cef0 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -14,9 +14,6 @@
+                 "@vue/vue3-jest": "27.0.0",
+                 "@vuelidate/core": "2.0.3",
+                 "@vuelidate/validators": "2.0.4",
+-                "@xterm/addon-attach": "0.12.0",
+-                "@xterm/addon-fit": "0.11.0",
+-                "@xterm/xterm": "6.0.0",
+                 "axios": "1.13.2",
+                 "axios-cache-interceptor": "1.11.2",
+                 "bootstrap": "5.3.8",
+@@ -29,7 +26,10 @@
+                 "vue": "3.5.24",
+                 "vue-i18n": "11.2.8",
+                 "vue-router": "4.6.3",
+-                "vuex": "4.1.0"
++                "vuex": "4.1.0",
++                "xterm": "4.19.0",
++                "xterm-addon-attach": "0.6.0",
++                "xterm-addon-fit": "0.5.0"
+             },
+             "devDependencies": {
+                 "@typescript-eslint/eslint-plugin": "^8.55.0",
+@@ -11477,27 +11477,6 @@
+                 "@xtuc/long": "4.2.2"
+             }
+         },
+-        "node_modules/@xterm/addon-attach": {
+-            "version": "0.12.0",
+-            "resolved": "https://registry.npmjs.org/@xterm/addon-attach/-/addon-attach-0.12.0.tgz",
+-            "integrity": "sha512-1lxvXM4JYSm60lbFmE8WMOy2oF2ip3Ye8jWorSAmwy7x8FiC53netEJ5RguL8+FSRj79MUQsNCb2hprY2QA2ig==",
+-            "license": "MIT"
+-        },
+-        "node_modules/@xterm/addon-fit": {
+-            "version": "0.11.0",
+-            "resolved": "https://registry.npmjs.org/@xterm/addon-fit/-/addon-fit-0.11.0.tgz",
+-            "integrity": "sha512-jYcgT6xtVYhnhgxh3QgYDnnNMYTcf8ElbxxFzX0IZo+vabQqSPAjC3c1wJrKB5E19VwQei89QCiZZP86DCPF7g==",
+-            "license": "MIT"
+-        },
+-        "node_modules/@xterm/xterm": {
+-            "version": "6.0.0",
+-            "resolved": "https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz",
+-            "integrity": "sha512-TQwDdQGtwwDt+2cgKDLn0IRaSxYu1tSUjgKarSDkUM0ZNiSRXFpjxEsvc/Zgc5kq5omJ+V0a8/kIM2WD3sMOYg==",
+-            "license": "MIT",
+-            "workspaces": [
+-                "addons/*"
+-            ]
+-        },
+         "node_modules/@xtuc/ieee754": {
+             "version": "1.2.0",
+             "resolved": "https://registry.npmjs.org/@xtuc/ieee754/-/ieee754-1.2.0.tgz",
+@@ -34343,6 +34322,33 @@
+                 "node": ">=0.4"
+             }
+         },
++        "node_modules/xterm": {
++            "version": "4.19.0",
++            "resolved": "https://registry.npmjs.org/xterm/-/xterm-4.19.0.tgz",
++            "integrity": "sha512-c3Cp4eOVsYY5Q839dR5IejghRPpxciGmLWWaP9g+ppfMeBChMeLa1DCA+pmX/jyDZ+zxFOmlJL/82qVdayVoGQ==",
++            "deprecated": "This package is now deprecated. Move to @xterm/xterm instead.",
++            "license": "MIT"
++        },
++        "node_modules/xterm-addon-attach": {
++            "version": "0.6.0",
++            "resolved": "https://registry.npmjs.org/xterm-addon-attach/-/xterm-addon-attach-0.6.0.tgz",
++            "integrity": "sha512-Mo8r3HTjI/EZfczVCwRU6jh438B4WLXxdFO86OB7bx0jGhwh2GdF4ifx/rP+OB+Cb2vmLhhVIZ00/7x3YSP3dg==",
++            "deprecated": "This package is now deprecated. Move to @xterm/addon-attach instead.",
++            "license": "MIT",
++            "peerDependencies": {
++                "xterm": "^4.0.0"
++            }
++        },
++        "node_modules/xterm-addon-fit": {
++            "version": "0.5.0",
++            "resolved": "https://registry.npmjs.org/xterm-addon-fit/-/xterm-addon-fit-0.5.0.tgz",
++            "integrity": "sha512-DsS9fqhXHacEmsPxBJZvfj2la30Iz9xk+UKjhQgnYNkrUIN5CYLbw7WEfz117c7+S86S/tpHPfvNxJsF5/G8wQ==",
++            "deprecated": "This package is now deprecated. Move to @xterm/addon-fit instead.",
++            "license": "MIT",
++            "peerDependencies": {
++                "xterm": "^4.0.0"
++            }
++        },
+         "node_modules/y18n": {
+             "version": "4.0.3",
+             "resolved": "https://registry.npmjs.org/y18n/-/y18n-4.0.3.tgz",
+diff --git a/package.json b/package.json
+index 5a649b93c2..7bcbd69de7 100644
+--- a/package.json
++++ b/package.json
+@@ -26,9 +26,9 @@
+         "@vue/vue3-jest": "27.0.0",
+         "@vuelidate/core": "2.0.3",
+         "@vuelidate/validators": "2.0.4",
+-        "@xterm/addon-attach": "0.12.0",
+-        "@xterm/addon-fit": "0.11.0",
+-        "@xterm/xterm": "6.0.0",
++        "xterm": "4.19.0",
++        "xterm-addon-attach": "0.6.0",
++        "xterm-addon-fit": "0.5.0",
+         "axios": "1.13.2",
+         "axios-cache-interceptor": "1.11.2",
+         "bootstrap": "5.3.8",
+diff --git a/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue b/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
+index e76f583922..02906a6b1e 100644
+--- a/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
++++ b/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
+@@ -44,9 +44,9 @@
+ 
+ <script>
+ import Alert from '@/components/Global/Alert';
+-import { AttachAddon } from '@xterm/addon-attach';
+-import { FitAddon } from '@xterm/addon-fit';
+-import { Terminal } from '@xterm/xterm';
++import { AttachAddon } from 'xterm-addon-attach';
++import { FitAddon } from 'xterm-addon-fit';
++import { Terminal } from 'xterm';
+ import { throttle } from 'lodash';
+ import IconLaunch from '@carbon/icons-vue/es/launch/20';
+ import StatusIcon from '@/components/Global/StatusIcon';
+@@ -169,9 +169,11 @@ export default {
+ };
+ </script>
+ 
+-<style lang="scss" scoped>
+-@import '@xterm/xterm/css/xterm.css';
++<style lang="scss">
++@import 'xterm/css/xterm.css';
++</style>
+ 
++<style lang="scss" scoped>
+ #terminal {
+   overflow: auto;
+ }
+@@ -180,10 +182,4 @@ export default {
+   width: 97%;
+   margin: calc(#{$spacer} * 0.9375);
+ }
+-
+-// Fix xterm helper textarea visibility in @xterm/xterm v6+
+-// The textarea must remain functional for keyboard input
+-:deep(.xterm-helper-textarea) {
+-  opacity: 0 !important;
+-}
+ </style>

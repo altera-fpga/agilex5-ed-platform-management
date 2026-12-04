@@ -1,0 +1,26 @@
+From 7473e3c4f2aee3f957bc85f7db88d0d54ee7b25d Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Tue, 14 Oct 2025 16:29:34 -0400
+Subject: [PATCH 12/24] dt-bindings: gpio-mmio: Add compatible for Agilex 5 HPS
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ GP out/in
+
+---
+ Documentation/devicetree/bindings/gpio/gpio-mmio.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml b/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml
+index 3d6e55aa9bcd..b58104f88a43 100644
+--- a/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml
++++ b/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml
+@@ -19,6 +19,7 @@ description:
+ properties:
+   compatible:
+     enum:
++      - altr,agilex5-gpio
+       - brcm,bcm6345-gpio
+       - ni,169445-nand-gpio
+       - wd,mbl-gpio # Western Digital MyBook Live memory-mapped GPIO controller
+-- 
+2.43.7
+

@@ -1,0 +1,27 @@
+From a954037b396aec087cc18d98d03ebe0227bd0b26 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Thu, 25 Jun 2026 13:08:23 -0400
+Subject: [PATCH 14/24] dt-bindings: trivial-devices: Add pseudo-device for
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ userspace I2C control
+
+---
+ Documentation/devicetree/bindings/trivial-devices.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/trivial-devices.yaml b/Documentation/devicetree/bindings/trivial-devices.yaml
+index 58ff948d93c9..f9e468d445f1 100644
+--- a/Documentation/devicetree/bindings/trivial-devices.yaml
++++ b/Documentation/devicetree/bindings/trivial-devices.yaml
+@@ -169,6 +169,8 @@ properties:
+           - jedec,spd5118
+             # Linear Technology LTC2488
+           - lineartechnology,ltc2488
++            # Userspace-controlled I2C
++          - linux,i2cdev
+             # 5 Bit Programmable, Pulse-Width Modulator
+           - maxim,ds1050
+             # 10 kOhm digital potentiometer with I2C interface
+-- 
+2.43.7
+

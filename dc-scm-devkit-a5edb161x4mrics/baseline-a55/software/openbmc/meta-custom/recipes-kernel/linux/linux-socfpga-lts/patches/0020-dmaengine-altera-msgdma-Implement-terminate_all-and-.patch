@@ -1,0 +1,91 @@
+From d85add76dd3e272f2cb20d66ef6c5053e6183904 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Wed, 5 Aug 2026 14:48:43 -0400
+Subject: [PATCH 20/24] dmaengine: altera-msgdma: Implement terminate_all and
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ synchronize
+
+---
+ drivers/dma/altera-msgdma.c | 59 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 59 insertions(+)
+
+diff --git a/drivers/dma/altera-msgdma.c b/drivers/dma/altera-msgdma.c
+index 3d1c6d986599..ee7454c2a71d 100644
+--- a/drivers/dma/altera-msgdma.c
++++ b/drivers/dma/altera-msgdma.c
+@@ -655,6 +655,63 @@ static void msgdma_free_chan_resources(struct dma_chan *dchan)
+ 	kfree(mdev->sw_desq);
+ }
+ 
++/**
++ * msgdma_terminate_all - Abort all transfers on the channel
++ * @dchan: DMA channel pointer
++ *
++ * Halts the dispatcher and discards descriptors that have not completed. This
++ * may be called from atomic context, so it must not wait for the transfer that
++ * is already in flight to drain; msgdma_synchronize() does that and resets the
++ * dispatcher afterwards.
++ *
++ * Return: '0' on success
++ */
++static int msgdma_terminate_all(struct dma_chan *dchan)
++{
++	struct msgdma_device *mdev = to_mdev(dchan);
++	unsigned long flags;
++
++	spin_lock_irqsave(&mdev->lock, flags);
++	iowrite32(MSGDMA_CSR_CTL_STOP, mdev->csr + MSGDMA_CSR_CONTROL);
++	/*
++	 * msgdma_chan_desc_cleanup() drops the channel lock around each
++	 * completion callback, so a descriptor recycled from the done list
++	 * here would be freed again when that pass resumes. Leave the list
++	 * for msgdma_synchronize().
++	 */
++	msgdma_free_desc_list(mdev, &mdev->active_list);
++	msgdma_free_desc_list(mdev, &mdev->pending_list);
++	mdev->idle = true;
++	spin_unlock_irqrestore(&mdev->lock, flags);
++
++	return 0;
++}
++
++/**
++ * msgdma_synchronize - Wait for the channel to stop and reset it
++ * @dchan: DMA channel pointer
++ *
++ * Completes the termination started by msgdma_terminate_all(). The reset
++ * clears the descriptor and response FIFOs and any latched stop condition,
++ * without which the next transfer submitted to the channel never runs.
++ */
++static void msgdma_synchronize(struct dma_chan *dchan)
++{
++	struct msgdma_device *mdev = to_mdev(dchan);
++	unsigned long flags;
++
++	/* The stop masked the interrupt, so a drain cannot rearm it */
++	synchronize_irq(mdev->irq);
++	tasklet_kill(&mdev->irq_tasklet);
++
++	/* Safe now that no completion callback can be in progress. */
++	spin_lock_irqsave(&mdev->lock, flags);
++	msgdma_free_desc_list(mdev, &mdev->done_list);
++	spin_unlock_irqrestore(&mdev->lock, flags);
++
++	msgdma_reset(mdev);
++}
++
+ /**
+  * msgdma_alloc_chan_resources - Allocate channel resources
+  * @dchan: DMA channel
+@@ -895,6 +952,8 @@ static int msgdma_probe(struct platform_device *pdev)
+ 
+ 	dma_dev->device_alloc_chan_resources = msgdma_alloc_chan_resources;
+ 	dma_dev->device_free_chan_resources = msgdma_free_chan_resources;
++	dma_dev->device_terminate_all = msgdma_terminate_all;
++	dma_dev->device_synchronize = msgdma_synchronize;
+ 
+ 	mdev->dmachan.device = dma_dev;
+ 	list_add_tail(&mdev->dmachan.device_node, &dma_dev->channels);
+-- 
+2.43.7
+

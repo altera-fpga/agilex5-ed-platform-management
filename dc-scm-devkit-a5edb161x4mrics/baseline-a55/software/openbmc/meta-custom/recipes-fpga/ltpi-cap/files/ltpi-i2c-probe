@@ -1,0 +1,59 @@
+#!/bin/sh
+set -u
+
+# Re-probe LTPI I2C devices every time the link comes up
+MUX=/sys/firmware/devicetree/base/i2c-mux
+[ -d "$MUX" ] || { echo "no i2c-mux in the device tree" >&2; exit 0; }
+
+POLL=1
+TRIES=3
+
+line() {
+    if command -v gpiofind >/dev/null 2>&1; then
+        gpioget $(gpiofind "$1") 2>/dev/null
+    else
+        gpioget --numeric "$1" 2>/dev/null
+    fi
+}
+
+# Probe unbound devices under the mux, print how many are left
+probe() {
+    left=0
+    for dev in /sys/bus/i2c/devices/[0-9]*-*; do
+        case "$(readlink -f "$dev/of_node" 2>/dev/null)" in
+            "$MUX"/*) ;;
+            *) continue ;;
+        esac
+        [ -e "$dev/driver" ] && continue
+        echo "$(basename "$dev")" > /sys/bus/i2c/drivers_probe 2>/dev/null
+        [ -e "$dev/driver" ] || left=$((left + 1))
+    done
+    echo "$left"
+}
+
+last=0
+left=0
+while :; do
+    # No LTPI_INIT_DONE line, treat the link as up and probe once
+    now=$(line LTPI_INIT_DONE)
+    [ -n "$now" ] || now=1
+    if [ "$now" = 1 ]; then
+        [ "$last" != 1 ] && { echo "LTPI link up"; left=$TRIES; }
+        if [ "$left" -gt 0 ]; then
+            n=$(probe)
+            left=$((left - 1))
+            if [ "$n" -eq 0 ]; then
+                echo "all LTPI I2C devices bound"
+                left=0
+            elif [ "$left" -eq 0 ]; then
+                echo "$n LTPI I2C devices still unbound" >&2
+            else
+                sleep 1
+            fi
+        fi
+    elif [ "$last" = 1 ]; then
+        echo "LTPI link down"
+    fi
+    last=$now
+    sleep $POLL
+done

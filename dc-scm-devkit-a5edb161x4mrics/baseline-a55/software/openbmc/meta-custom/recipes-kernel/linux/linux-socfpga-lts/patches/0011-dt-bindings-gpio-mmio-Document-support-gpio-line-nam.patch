@@ -1,0 +1,31 @@
+From e5a0e0754a296eae732724a5176a362d4cbf4a07 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Thu, 25 Jun 2026 10:11:26 -0400
+Subject: [PATCH 11/24] dt-bindings: gpio-mmio: Document support
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ gpio-line-names
+
+Line names are already handled automatically by the GPIO subsystem, so
+document the property to prevent checker warnings.
+---
+ Documentation/devicetree/bindings/gpio/gpio-mmio.yaml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml b/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml
+index b4d55bf6a285..3d6e55aa9bcd 100644
+--- a/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml
++++ b/Documentation/devicetree/bindings/gpio/gpio-mmio.yaml
+@@ -85,6 +85,10 @@ properties:
+       has 32 bits for GPIO but only the first 12 are actually connected to
+       real electronics, and then we set ngpios to 12.
+ 
++  gpio-line-names:
++    minItems: 1
++    maxItems: 63
++
+   no-output:
+     $ref: /schemas/types.yaml#/definitions/flag
+     description:
+-- 
+2.43.7
+

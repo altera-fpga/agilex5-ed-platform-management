@@ -1,0 +1,36 @@
+From 66ceb9297493735e3c21ee624084f89820e132d4 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Wed, 24 Jun 2026 13:48:39 -0400
+Subject: [PATCH 05/24] i3c: dw: Fix unreleased lock in error path
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+Detected by sparse.
+
+Fixes: 4b9329c2e032 ("HSD #14021661331: i3c: master: dw-i3c-master: Fix OD_TIMING for spike filter")
+---
+ drivers/i3c/master/dw-i3c-master.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/i3c/master/dw-i3c-master.c b/drivers/i3c/master/dw-i3c-master.c
+index 387cfabde732..59e194373f47 100644
+--- a/drivers/i3c/master/dw-i3c-master.c
++++ b/drivers/i3c/master/dw-i3c-master.c
+@@ -1565,6 +1565,7 @@ static irqreturn_t dw_i3c_master_irq_handler(int irq, void *dev_id)
+ 	dw_i3c_master_end_xfer_locked(master, status);
+ 	if (status & INTR_TRANSFER_ERR_STAT)
+ 		writel(INTR_TRANSFER_ERR_STAT, master->regs + INTR_STATUS);
++	spin_unlock(&master->xferqueue.lock);
+ 	/* set back to THIGH_MAX_NS, after disable spike filter */
+ 	if (master->first_broadcast) {
+ 		master->first_broadcast = false;
+@@ -1573,7 +1574,6 @@ static irqreturn_t dw_i3c_master_irq_handler(int irq, void *dev_id)
+ 		if (ret)
+ 			return ret;
+ 	}
+-	spin_unlock(&master->xferqueue.lock);
+ 
+ 	if (status & INTR_IBI_THLD_STAT)
+ 		dw_i3c_master_irq_handle_ibis(master);
+-- 
+2.43.7
+

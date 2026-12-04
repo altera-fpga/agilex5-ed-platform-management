@@ -1,0 +1,72 @@
+<!-- (C) 2001-2026 Altera Corporation. All rights reserved.-->
+<!-- Your use of Altera Corporation's design tools, logic functions and other -->
+<!-- software and tools, and its AMPP partner logic functions, and any output -->
+<!-- files from any of the foregoing (including device programming or simulation -->
+<!-- files), and any associated documentation or information are expressly subject -->
+<!-- to the terms and conditions of the Altera Program License Subscription -->
+<!-- Agreement, Altera IP License Agreement, or other applicable -->
+<!-- license agreement, including, without limitation, that your use is for the -->
+<!-- sole purpose of programming logic devices manufactured by Altera and sold by -->
+<!-- Altera or its authorized distributors.  Please refer to the applicable -->
+<!-- agreement for further details.-->
+
+
+<outdated_ips>
+  <outdated_ip tool_name="altera_16550_uart" acds_version="26.1.1" revision="1">
+
+    <release_note>https://www.intel.com/content/www/us/en/docs/programmable/683482/23-4/embedded-ip-cores.html</release_note>
+
+    <upgrade_description>
+
+      <from_ip_version_range>[19.0.0,19.1.9)</from_ip_version_range>
+      <to_ip_version>19.1.9</to_ip_version>
+      <project_family>Arria 10</project_family>
+      <project_family>Cyclone 10 GX</project_family>
+      <project_family>Stratix 10</project_family>
+      <project_family>Agilex 7</project_family>
+      <project_family>Agilex 5</project_family>
+      <project_family>eASIC N5X</project_family>
+      <project_family>Agilex 9</project_family>
+      <text> IP upgrade is optional.</text>
+
+    </upgrade_description>
+
+    <upgrade_description>
+
+      <from_ip_version>19.1.7</from_ip_version>
+      <to_ip_version>19.1.8</to_ip_version>
+      <project_family>Arria 10</project_family>
+      <project_family>Cyclone 10 GX</project_family>
+      <project_family>Stratix 10</project_family>
+      <project_family>Agilex 7</project_family>
+      <project_family>Agilex 5</project_family>
+      <project_family>eASIC N5X</project_family>
+      <project_family>Agilex 9</project_family>
+      <text> IP upgrade is optional. </text>
+      <changes>
+         <misc_change> IP is upgraded due to the encryption for this IP is being removed. </misc_change>
+      </changes>
+
+    </upgrade_description>
+
+    <upgrade_description>
+
+      <from_ip_version>19.0.8</from_ip_version>
+      <to_ip_version>19.1.9</to_ip_version>
+      <project_family>Arria 10</project_family>
+      <project_family>Cyclone 10 GX</project_family>
+      <project_family>Stratix 10</project_family>
+      <project_family>Agilex 7</project_family>
+      <project_family>Agilex 5</project_family>
+      <project_family>eASIC N5X</project_family>
+      <project_family>Agilex 9</project_family>
+      <project_family>Agilex 3</project_family>
+      <text> IP upgrade is optional. </text>
+      <changes>
+         <misc_change> Add supported device family. </misc_change>
+      </changes>
+
+    </upgrade_description>
+
+  </outdated_ip>
+</outdated_ips>

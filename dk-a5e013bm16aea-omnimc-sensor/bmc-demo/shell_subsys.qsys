@@ -238,7 +238,7 @@ Altera and sold by Altera or its authorized distributors.-->
                 &lt;suppliedSystemInfos&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.hps2fpga_bridge' start='0x0' end='0x4000000000' datawidth='128' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_onchip_memory.axi_s1' start='0x0' end='0x40000' datawidth='128' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
@@ -323,7 +323,7 @@ Altera and sold by Altera or its authorized distributors.-->
                 &lt;suppliedSystemInfos&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.lwhps2fpga_bridge' start='0x0' end='0x1000000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                        &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys/fan_control.s_axi' start='0x0' end='0x400' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_system_id.control_slave' start='0x10000' end='0x10008' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_user_push_buttons.s1' start='0x10060' end='0x10070' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_user_leds.s1' start='0x10080' end='0x10090' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.bus_mode.s1' start='0x10090' end='0x100A0' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.universal_gpio.s1' start='0x100A0' end='0x100B0' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
@@ -5116,7 +5116,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;consumedSystemInfos&gt;
                         &lt;entry&gt;
                             &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                            &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.hps2fpga_bridge' start='0x0' end='0x4000000000' datawidth='128' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                            &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_onchip_memory.axi_s1' start='0x0' end='0x40000' datawidth='128' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                         &lt;/entry&gt;
                         &lt;entry&gt;
                             &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
@@ -5201,7 +5201,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;consumedSystemInfos&gt;
                         &lt;entry&gt;
                             &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                            &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.lwhps2fpga_bridge' start='0x0' end='0x1000000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                            &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys/fan_control.s_axi' start='0x0' end='0x400' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_system_id.control_slave' start='0x10000' end='0x10008' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_user_push_buttons.s1' start='0x10060' end='0x10070' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.u_user_leds.s1' start='0x10080' end='0x10090' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.bus_mode.s1' start='0x10090' end='0x100A0' datawidth='32' /&amp;gt;&amp;lt;slave name='parent/u_fabric_subsys.universal_gpio.s1' start='0x100A0' end='0x100B0' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                         &lt;/entry&gt;
                         &lt;entry&gt;
                             &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;

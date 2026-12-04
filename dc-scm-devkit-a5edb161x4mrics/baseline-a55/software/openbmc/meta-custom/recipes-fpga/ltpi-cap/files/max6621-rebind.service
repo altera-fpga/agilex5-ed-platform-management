@@ -1,0 +1,9 @@
+[Unit]
+Description=Rebind MAX6621 when the host reaches S0
+[Service]
+ExecStart=@SBINDIR@/max6621-rebind
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

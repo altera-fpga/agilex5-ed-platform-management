@@ -1,0 +1,43 @@
+From ca6e9251dc2ac9e412f6e518544c9baf3628613b Mon Sep 17 00:00:00 2001
+From: Sebastian Mroz <smroz@antmicro.com>
+Date: Wed, 14 Oct 2026 09:44:36 +0200
+Subject: [PATCH] sol: fit the console height to the window
+
+The console panel has no height, so fit keeps the default 24 rows and
+leaves empty space below it on tall windows. Size the panel to the
+bottom of the window before fitting.
+
+Upstream-Status: Pending
+Signed-off-by: Sebastian Mroz <smroz@antmicro.com>
+---
+ .../SerialOverLan/SerialOverLanConsole.vue           | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue b/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
+index 02906a6..a75595c 100644
+--- a/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
++++ b/src/views/Operations/SerialOverLan/SerialOverLanConsole.vue
+@@ -128,11 +128,17 @@ export default {
+       this.term.loadAddon(fitAddon);
+ 
+       this.term.open(this.$refs.panel);
+-      fitAddon.fit();
+ 
+-      this.resizeConsoleWindow = throttle(() => {
++      // Stretch the console to the bottom of the window
++      const fit = () => {
++        const panel = this.$refs.panel;
++        const top = panel.getBoundingClientRect().top + window.scrollY;
++        panel.style.height = `${Math.max(window.innerHeight - top - 48, 200)}px`;
+         fitAddon.fit();
+-      }, 1000);
++      };
++      fit();
++
++      this.resizeConsoleWindow = throttle(fit, 1000);
+       window.addEventListener('resize', this.resizeConsoleWindow);
+ 
+       try {
+-- 
+2.55.0
+

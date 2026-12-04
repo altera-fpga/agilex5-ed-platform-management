@@ -1,0 +1,53 @@
+From 59a6d19609e044fc2acc981d5701425cfbafedd7 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 7 Aug 2026 14:43:02 -0400
+Subject: [PATCH 07/13] mity_a5e: Trim the default environment to the variables
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ the boards read
+
+---
+ include/configs/socfpga_mity_a5e.h | 30 ++++++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/include/configs/socfpga_mity_a5e.h b/include/configs/socfpga_mity_a5e.h
+index 7af1a6cb63f..dc52b0c57b7 100644
+--- a/include/configs/socfpga_mity_a5e.h
++++ b/include/configs/socfpga_mity_a5e.h
+@@ -8,4 +8,34 @@
+ 
+ #include <configs/socfpga_soc64_common.h>
+ 
++/*
++ * Replace the shared soc64 environment with the variables these boards
++ * actually read. The shared version ends in BOOTENV, whose boot targets,
++ * partition and prefix scan, and extlinux and script helpers are only ever
++ * reached through distro_bootcmd. bootcmd sources boot.scr from mmc 0:1
++ * directly and never calls distro_bootcmd, so none of it runs. Dropping it
++ * keeps printenv short enough to be useful to a customer.
++ *
++ * Kept here because something reads them:
++ *   kernel_addr_r, fdt_addr_r, fdtoverlay_addr_r
++ *                              load addresses used by boot.scr
++ *   scriptaddr, scriptfile     the file bootcmd loads and where it lands
++ *   mmcroot                    root= that boot.scr puts in bootargs
++ *   socfpga_legacy_reset_compat  drivers/reset/reset-socfpga.c reads this to
++ *                              decide whether peripherals leave reset
++ *
++ * loadaddr, bootfile, bootcmd, bootdelay and the arch/board/cpu/soc/vendor
++ * set all come from Kconfig by way of env_default.h, so defining them again
++ * here would only create duplicate entries.
++ */
++#undef CFG_EXTRA_ENV_SETTINGS
++#define CFG_EXTRA_ENV_SETTINGS \
++	"kernel_addr_r=0x82000000\0" \
++	"fdt_addr_r=0x86000000\0" \
++	"fdtoverlay_addr_r=0x87000000\0" \
++	"scriptaddr=0x81000000\0" \
++	"scriptfile=boot.scr\0" \
++	"mmcroot=/dev/mmcblk0p2\0" \
++	"socfpga_legacy_reset_compat=1\0"
++
+ #endif	/* __CONFIG_SOCFPGA_MITY_A5E_H__ */
+-- 
+2.43.7
+

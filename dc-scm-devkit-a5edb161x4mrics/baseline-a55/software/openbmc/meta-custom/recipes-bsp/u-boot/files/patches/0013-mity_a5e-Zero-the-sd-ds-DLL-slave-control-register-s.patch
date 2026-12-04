@@ -1,0 +1,49 @@
+From 967c67564cdbbb97f880ff5b1788e838c68f4bdc Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Tue, 25 Aug 2026 16:46:21 -0400
+Subject: [PATCH 13/13] mity_a5e: Zero the sd-ds DLL slave control register so
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ eMMC reaches 4-bit HS52
+
+The eMMC intermittently came up in U-Boot with a 1-bit bus, a reduced
+clock, or both, while Linux negotiated 4-bit at 50 MHz on the same
+hardware every time. The rate varied from board to board, which pointed
+at a marginal timing value rather than a wiring or part fault.
+
+In sdhci-cadence6.c, MMC_LEGACY and MMC_HS both select the SD PHY
+tables, so an eMMC identifies on sd-ds timing, not emmc-sdr. The board
+set that register to 0x00a000fe, which is 0xfe in READ_DQS_DELAY and
+0xa0 in CLK_WRDQS_DELAY; both go to zero here. The read delay put the
+sampling point outside the valid window, corrupting the EXT_CSD
+readback that gates the step up to HS52. U-Boot reads that as the card
+rejecting the wider bus, and nothing recovers: HS52 has no .tuning
+entry, and emmc-sdr timing applies only once the step up has succeeded.
+
+Zero is what sdhci-cadence6.c already uses as its own default for this
+property, so this drops a board override rather than introducing a new
+value.
+
+SD is unaffected. The sd-ds table covers only MMC_LEGACY and UHS_SDR12
+identification, which runs at a low clock with wide sampling margin,
+and the card operates in SD_HS, whose table has never overridden this
+property and so has always run with the register at zero.
+---
+ arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi b/arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
+index 25f5759974b..6ee9f84a053 100644
+--- a/arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
++++ b/arch/arm/dts/socfpga_agilex5_mity_a5e-u-boot.dtsi
+@@ -29,7 +29,7 @@
+ 	/* SD card default speed (DS) and UHS-I SDR12 mode timing configuration */
+ 	cdns,phy-dqs-timing-delay-sd-ds = <0x00780000>;
+ 	cdns,phy-gate-lpbk-ctrl-delay-sd-ds = <0x81a40040>;
+-	cdns,phy-dll-slave-ctrl-sd-ds = <0x00a000fe>;
++	cdns,phy-dll-slave-ctrl-sd-ds = <0x00000000>;
+ 	cdns,phy-dq-timing-delay-sd-ds = <0x28000001>;
+ 
+ 	/* SD card high speed and UHS-I SDR25 mode timing configuration */
+-- 
+2.43.7
+

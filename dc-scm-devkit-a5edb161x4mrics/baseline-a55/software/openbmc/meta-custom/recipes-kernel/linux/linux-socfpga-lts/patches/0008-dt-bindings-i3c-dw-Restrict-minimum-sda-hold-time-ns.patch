@@ -1,0 +1,29 @@
+From 911e7a2d8d0a38b8d520dcd477fd78d0ec9e9db9 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Tue, 23 Jun 2026 17:54:19 -0400
+Subject: [PATCH 08/24] dt-bindings: i3c: dw: Restrict minimum sda-hold-time-ns
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+Note that a maximum is not set because the corresponding register field
+is a cycle count, so the actual max is dependent on the clock frequency.
+---
+ Documentation/devicetree/bindings/i3c/snps,dw-i3c-master.yaml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/i3c/snps,dw-i3c-master.yaml b/Documentation/devicetree/bindings/i3c/snps,dw-i3c-master.yaml
+index d2e7f6411d25..de9a7965b27d 100644
+--- a/Documentation/devicetree/bindings/i3c/snps,dw-i3c-master.yaml
++++ b/Documentation/devicetree/bindings/i3c/snps,dw-i3c-master.yaml
+@@ -37,6 +37,9 @@ properties:
+   power-domains:
+     maxItems: 1
+ 
++  sda-hold-time-ns:
++    minimum: 1
++
+   snps,dw-i3c-disable-runtime-pm:
+     description: |
+       Boolean property to disable runtime PM enablement in the driver.
+-- 
+2.43.7
+

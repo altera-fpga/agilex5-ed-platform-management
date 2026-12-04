@@ -1,0 +1,2 @@
+# The stock rules only match Aspeed VUARTs; start the console server for ttyS1
+SUBSYSTEM=="tty", KERNEL=="ttyS1", TAG+="systemd", ENV{SYSTEMD_WANTS}="obmc-console@ttyS1.service"

@@ -1,0 +1,31 @@
+From 41ec80b9277490075547f19cf8bf2aed054c6837 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Wed, 19 Nov 2025 15:13:04 -0500
+Subject: [PATCH 01/24] dmaengine: altera-msgdma: Add Avalon Stream Packet
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ Support
+
+Currently the driver doesn't set the bits to enable packet support. Adding
+them to the descriptor control field to support this as if packet support
+isn't enabled these bits are ignored anyways.
+---
+ drivers/dma/altera-msgdma.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/dma/altera-msgdma.c b/drivers/dma/altera-msgdma.c
+index 485494261fb7..4af28d8e3cb0 100644
+--- a/drivers/dma/altera-msgdma.c
++++ b/drivers/dma/altera-msgdma.c
+@@ -283,7 +283,8 @@ static void msgdma_desc_config(struct msgdma_extended_desc *desc,
+ 	 * for the "last" descriptor
+ 	 */
+ 	desc->control = MSGDMA_DESC_CTL_TR_ERR_IRQ | MSGDMA_DESC_CTL_GO |
+-		MSGDMA_DESC_CTL_END_ON_LEN;
++		MSGDMA_DESC_CTL_END_ON_LEN | MSGDMA_DESC_CTL_GEN_SOP |
++		MSGDMA_DESC_CTL_GEN_EOP | MSGDMA_DESC_CTL_END_ON_EOP;
+ }
+ 
+ /**
+-- 
+2.43.7
+

@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Copyright (C) 2025, Altera Corporation
+ *
+ * OpenBMC Linux device-tree overlay for the Critical Link MitySOM-A5E Mini
+ * on the Antmicro DC-SCM carrier board (dc-scm-devkit-a5edb161x4mrics baseline-a55).
+ *
+ * Built on the Critical Link MitySOM-A5E Mini base DTS
+ * (socfpga_agilex5_mitysom_mini_devkit.dts), which is added to the kernel tree
+ * by the meta-custom linux patch set (0018-arm64-dts-intel-mity_a5e-...).
+ * Only the DC-SCM carrier deltas are applied here.
+ */
+/dts-v1/;
+#include <dt-bindings/i3c/i3c.h>
+#include "socfpga_agilex5_mitysom_mini_devkit.dts"
+
+/ {
+	model = "MitySOM-A5E Mini DC-SCM Carrier Board";
+
+	aliases {
+		serial1 = &uart0;
+		i2c0 = &i2c0;
+		i2c1 = &i2c1;
+		i2c10 = &ltpi_i2c0;
+		i2c11 = &ltpi_i2c1;
+		i2c12 = &ltpi_i2c2;
+		i2c13 = &ltpi_i2c3;
+		i2c14 = &ltpi_i2c4;
+		i2c15 = &max6621_i2c;
+	};
+
+	reg_sensors_3v3: regulator-sensors-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "sensors_3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+	};
+};
+
+/* host UART, routed through the FPGA to BP80/BP81; ttyS1 */
+&uart0 {
+    status = "okay";
+};
+
+/* RGMII in GMII mode on the carrier. */
+&gmac1 {
+	mac-mode = "gmii";
+	max-speed = <1000>;
+
+	/* TX internal delay on, RX internal delay off. The Marvell 88E1512
+    driver writes page 2 register 21 bit 4 = 1 and bit 5 = 0. */
+    phy-mode = "rgmii-txid";
+};
+
+/*
+ * KSZ9131 skews for the DC-SCM carrier routing: drop the SOM-devkit data-line
+ * skews and use the carrier clock skews (txc=1700, rxc=1600).
+ */
+&emac1_phy0 {
+	max-speed = <1000>;
+	
+    /* TX internal delay on, RX internal delay off. The Marvell 88E1512
+       driver writes page 2 register 21 bit 4 = 1 and bit 5 = 0. */
+    phy-mode = "rgmii-txid";
+};
+
+/* DC-SCM carrier has no USB-C mux: drop the SS port + HD3SS3220 bits. */
+&{/connector/ports} {
+	/delete-node/ port@1;
+};
+&usb31 {
+	ports {
+		/delete-node/ port@1;
+	};
+};
+/delete-node/ &hd3ss3220_int;
+
+/*
+ * Board temperature sensor — TI TMP75 at 0x48 on HPS I3C1 (legacy-I2C).
+ * Remove the SOM-devkit USB-C mux + power-monitor that the carrier doesn't use.
+ */
+&i3c1 {
+	/delete-node/ hd3ss3220@47;
+	/delete-node/ power-monitor@6f;
+
+	tmp75: tmp75@48 {
+		compatible = "ti,tmp75";
+		vs-supply = <&reg_sensors_3v3>;
+		reg = <0x48 0 (I2C_FM | I2C_FILTER)>;
+	};
+};
+
+&hps_lw_bus {
+	pio_outputs: gpio@100 {
+		compatible = "altr,pio-1.0";
+		reg = <0x100 0x20>;
+		#gpio-cells = <2>;
+		gpio-controller;
+		altr,ngpio = <32>;
+		gpio-line-names = "LTPI_CLEAR_FLAGS", "POWER_OUT", "RESET_OUT",
+				  "I2C0_MUX_SEL0", "I2C0_MUX_SEL1", "I2C0_MUX_SEL2";
+	};
+
+	pio_inputs: gpio@200 {
+		compatible = "altr,pio-1.0";
+		reg = <0x200 0x10>;
+		interrupt-parent = <&intc>;
+		interrupts = <GIC_SPI 17 IRQ_TYPE_LEVEL_HIGH>;
+		altr,interrupt-type = <IRQ_TYPE_EDGE_BOTH>;
+		#gpio-cells = <2>;
+		gpio-controller;
+		#interrupt-cells = <2>;
+		interrupt-controller;
+		altr,ngpio = <32>;
+		gpio-line-names =
+			"", "", "", "", "", "", "", "LTPI_INIT_DONE",
+			"", "", "", "", "", "MAX6621_ALERT_N", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "",
+			"PS_PWROK", "S0_PWROK", "POWER_BUTTON", "RESET_BUTTON";
+	};
+};
+
+&i2c0 {
+	status = "okay";
+	clock-frequency = <100000>;
+};
+
+/ {
+	i2c-mux {
+		compatible = "i2c-mux-gpio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		i2c-parent = <&i2c0>;
+		mux-gpios = <&pio_outputs 3 GPIO_ACTIVE_HIGH>,
+			    <&pio_outputs 4 GPIO_ACTIVE_HIGH>,
+			    <&pio_outputs 5 GPIO_ACTIVE_HIGH>;
+
+		ltpi_i2c0: i2c@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		ltpi_i2c1: i2c@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		ltpi_i2c2: i2c@2 {
+			reg = <2>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			tmp75@48 {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x48>;
+			};
+
+			tmp75@49 {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x49>;
+			};
+
+			tmp75@4a {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x4a>;
+			};
+
+			tmp75@4c {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x4c>;
+			};
+
+			tmp75@4d {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x4d>;
+			};
+
+			tmp75@4e {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x4e>;
+			};
+
+			tmp75@4f {
+				compatible = "ti,tmp75";
+				vs-supply = <&reg_sensors_3v3>;
+				reg = <0x4f>;
+			};
+
+			max31790@2c {
+				compatible = "maxim,max31790";
+				reg = <0x2c>;
+			};
+
+			max31790@2f {
+				compatible = "maxim,max31790";
+				reg = <0x2f>;
+			};
+		};
+
+		ltpi_i2c3: i2c@3 {
+			reg = <3>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		ltpi_i2c4: i2c@4 {
+			reg = <4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		max6621_i2c: i2c@5 {
+			reg = <5>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			max6621@2a {
+				compatible = "maxim,max6621";
+				reg = <0x2a>;
+			};
+		};
+	};
+};

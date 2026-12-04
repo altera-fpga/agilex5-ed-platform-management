@@ -1,0 +1,94 @@
+From 2cd37a27f1baa7e5dbbeb7959df68f34ff055099 Mon Sep 17 00:00:00 2001
+From: Michael Williamson <michael.williamson@criticallink.com>
+Date: Thu, 20 Jun 2024 13:06:35 -0400
+Subject: [PATCH 10/24] i3c: dw: Implement SDA hold time configuration
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+---
+ drivers/i3c/master/dw-i3c-master.c | 37 ++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+
+diff --git a/drivers/i3c/master/dw-i3c-master.c b/drivers/i3c/master/dw-i3c-master.c
+index 5e58344d93cc..90fd9ef398b8 100644
+--- a/drivers/i3c/master/dw-i3c-master.c
++++ b/drivers/i3c/master/dw-i3c-master.c
+@@ -195,6 +195,10 @@
+ #define SCL_EXT_LCNT_1(x)		((x) & GENMASK(7, 0))
+ 
+ #define SCL_EXT_TERMN_LCNT_TIMING	0xcc
++
++#define SDA_HOLD_SWITCH_DLY_TIMING	0xd0
++#define SDA_HOLD_SWITCH_DLY_TIMING_TX_HOLD	GENMASK(18, 16)
++
+ #define BUS_FREE_TIMING			0xd4
+ #define BUS_I3C_MST_FREE(x)		((x) & GENMASK(15, 0))
+ 
+@@ -546,11 +550,35 @@ static void dw_i3c_master_set_intr_regs(struct dw_i3c_master *master)
+ 	writel(IBI_REQ_REJECT_ALL, master->regs + IBI_MR_REQ_REJECT);
+ }
+ 
++static int
++dw_i3c_cfg_sda_hold(struct dw_i3c_master *master, unsigned long core_period)
++{
++	u32 hold_cnt;
++
++	if (master->base.bus.sda_hold_time) {
++		hold_cnt = DIV_ROUND_UP(master->base.bus.sda_hold_time,
++					core_period);
++
++		if (!FIELD_FIT(SDA_HOLD_SWITCH_DLY_TIMING_TX_HOLD, hold_cnt)) {
++			dev_err(master->dev,
++				"calculated invalid SDA hold time of %u cycles\n",
++				hold_cnt);
++			return -EINVAL;
++		}
++
++		writel(FIELD_PREP(SDA_HOLD_SWITCH_DLY_TIMING_TX_HOLD, hold_cnt),
++		       master->regs + SDA_HOLD_SWITCH_DLY_TIMING);
++	}
++
++	return 0;
++}
++
+ static int dw_i3c_clk_cfg(struct dw_i3c_master *master)
+ {
+ 	unsigned long core_rate, core_period;
+ 	u32 scl_timing;
+ 	u8 hcnt, lcnt;
++	int ret;
+ 
+ 	core_rate = clk_get_rate(master->core_clk);
+ 	if (!core_rate)
+@@ -570,6 +598,10 @@ static int dw_i3c_clk_cfg(struct dw_i3c_master *master)
+ 		return 0;
+ 	}
+ 
++	ret = dw_i3c_cfg_sda_hold(master, core_period);
++	if (ret)
++		return ret;
++
+ 	lcnt = DIV_ROUND_UP(core_rate, master->base.bus.scl_rate.i3c) - hcnt;
+ 	if (lcnt < SCL_I3C_TIMING_CNT_MIN)
+ 		lcnt = SCL_I3C_TIMING_CNT_MIN;
+@@ -614,6 +646,7 @@ static int dw_i2c_clk_cfg(struct dw_i3c_master *master)
+ 	unsigned long core_rate, core_period;
+ 	u16 hcnt, lcnt;
+ 	u32 scl_timing;
++	int ret;
+ 
+ 	core_rate = clk_get_rate(master->core_clk);
+ 	if (!core_rate)
+@@ -621,6 +654,10 @@ static int dw_i2c_clk_cfg(struct dw_i3c_master *master)
+ 
+ 	core_period = DIV_ROUND_UP(1000000000, core_rate);
+ 
++	ret = dw_i3c_cfg_sda_hold(master, core_period);
++	if (ret)
++		return ret;
++
+ 	lcnt = DIV_ROUND_UP(I3C_BUS_I2C_FMP_TLOW_MIN_NS, core_period);
+ 	hcnt = DIV_ROUND_UP(core_rate, I3C_BUS_I2C_FM_PLUS_SCL_MAX_RATE) - lcnt;
+ 	scl_timing = SCL_I2C_FMP_TIMING_HCNT(hcnt) |
+-- 
+2.43.7
+

@@ -1,0 +1,56 @@
+From 59fc43341a54a32d3a0c4367a82b70c8f8b8022f Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Wed, 24 Jun 2026 16:07:06 -0400
+Subject: [PATCH 06/24] i3c: dw: Fix invalid runtime PM calls at shutdown
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+Commit 3dcbb769a673 ("HSD#22021259107: i3c: master: dw-i3c-master: Add
+mechanism to disable runtime PM") attempted to gate all runtime PM calls
+behind a flag but missed two in dw_i3c_shutdown(). When the flag is set
+(as it is by default for Agilex 5), runtime PM is not enabled in
+dw_i3c_common_probe() but the calls in dw_i3c_shutdown() still fire,
+resulting in an EACCESS error and an error message at shutdown.
+
+Fixes: 3dcbb769a673 ("HSD#22021259107: i3c: master: dw-i3c-master: Add mechanism to disable runtime PM")
+---
+ drivers/i3c/master/dw-i3c-master.c | 17 ++++++++++-------
+ 1 file changed, 10 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/i3c/master/dw-i3c-master.c b/drivers/i3c/master/dw-i3c-master.c
+index 59e194373f47..5e58344d93cc 100644
+--- a/drivers/i3c/master/dw-i3c-master.c
++++ b/drivers/i3c/master/dw-i3c-master.c
+@@ -1857,12 +1857,14 @@ static void dw_i3c_shutdown(struct platform_device *pdev)
+ 	struct dw_i3c_master *master = platform_get_drvdata(pdev);
+ 	int ret;
+ 
+-	ret = pm_runtime_resume_and_get(master->dev);
+-	if (ret < 0) {
+-		dev_err(master->dev,
+-			"<%s> cannot resume i3c bus master, err: %d\n",
+-			__func__, ret);
+-		return;
++	if (master->runtime_pm) {
++		ret = pm_runtime_resume_and_get(master->dev);
++		if (ret < 0) {
++			dev_err(master->dev,
++				"<%s> cannot resume i3c bus master, err: %d\n",
++				__func__, ret);
++			return;
++		}
+ 	}
+ 
+ 	cancel_work_sync(&master->hj_work);
+@@ -1871,7 +1873,8 @@ static void dw_i3c_shutdown(struct platform_device *pdev)
+ 	writel((u32)~INTR_ALL, master->regs + INTR_STATUS_EN);
+ 	writel((u32)~INTR_ALL, master->regs + INTR_SIGNAL_EN);
+ 
+-	pm_runtime_put_autosuspend(master->dev);
++	if (master->runtime_pm)
++		pm_runtime_put_autosuspend(master->dev);
+ }
+ 
+ static const struct of_device_id dw_i3c_master_of_match[] = {
+-- 
+2.43.7
+

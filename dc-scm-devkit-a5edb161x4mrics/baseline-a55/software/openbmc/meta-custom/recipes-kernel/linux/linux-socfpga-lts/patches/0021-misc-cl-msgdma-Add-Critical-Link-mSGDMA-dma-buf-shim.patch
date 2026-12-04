@@ -1,0 +1,956 @@
+From 74bc27d19a31a080e0ab3e44d442c15deb26ab85 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Tue, 4 Aug 2026 16:43:00 -0400
+Subject: [PATCH 21/24] misc: cl-msgdma: Add Critical Link mSGDMA dma-buf shim
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ driver
+
+---
+ drivers/misc/Kconfig           |  11 +
+ drivers/misc/Makefile          |   1 +
+ drivers/misc/cl-msgdma.c       | 836 +++++++++++++++++++++++++++++++++
+ include/uapi/linux/cl_msgdma.h |  58 +++
+ 4 files changed, 906 insertions(+)
+ create mode 100644 drivers/misc/cl-msgdma.c
+ create mode 100644 include/uapi/linux/cl_msgdma.h
+
+diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
+index 54da4d51bc27..cb7f959b6dfa 100644
+--- a/drivers/misc/Kconfig
++++ b/drivers/misc/Kconfig
+@@ -656,6 +656,17 @@ config ALTERA_SOCFPGA_FCS_DEBUG
+ 
+ 	  Generic mailbox command support can be enabled only using this option.
+ 
++config CL_MSGDMA
++	tristate "Critical Link mSGDMA dma-buf shim"
++	depends on OF && DMA_ENGINE
++	select DMA_SHARED_BUFFER
++	help
++	  This enables a character device that hands dma-buf file descriptors
++	  allocated by userspace to a dmaengine channel, so that an FPGA fabric
++	  DMA engine can move data in and out of a userspace buffer without a
++	  copy. Used with the Altera mSGDMA engine on Critical Link Agilex 5
++	  modules.
++
+ source "drivers/misc/c2port/Kconfig"
+ source "drivers/misc/eeprom/Kconfig"
+ source "drivers/misc/cb710/Kconfig"
+diff --git a/drivers/misc/Makefile b/drivers/misc/Makefile
+index b0d7b3869bf7..aac0f676691e 100644
+--- a/drivers/misc/Makefile
++++ b/drivers/misc/Makefile
+@@ -80,3 +80,4 @@ obj-y				+= amd-sbi/
+ obj-$(CONFIG_MISC_RP1)		+= rp1/
+ obj-$(CONFIG_ALTERA_SOCFPGA_CONFIG) += altera-fcs-config.o
+ altera-fcs-config-y := socfpga-config.o socfpga_fcs_plat.o socfpga_fcs_hal.o
++obj-$(CONFIG_CL_MSGDMA)		+= cl-msgdma.o
+diff --git a/drivers/misc/cl-msgdma.c b/drivers/misc/cl-msgdma.c
+new file mode 100644
+index 000000000000..ae5f950e412f
+--- /dev/null
++++ b/drivers/misc/cl-msgdma.c
+@@ -0,0 +1,836 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Critical Link mSGDMA dma-buf shim.
++ *
++ * Allows interaction between userspace allocating dma-bufs and passing them to
++ * the DMA engine subsystem of Linux to perform DMA transactions.
++ *
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++#include <linux/atomic.h>
++#include <linux/device.h>
++#include <linux/dma-buf.h>
++#include <linux/dma-mapping.h>
++#include <linux/dmaengine.h>
++#include <linux/kernel.h>
++#include <linux/kref.h>
++#include <linux/miscdevice.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/slab.h>
++#include <linux/types.h>
++#include <linux/wait.h>
++
++#include <uapi/linux/cl_msgdma.h>
++
++#define DRV_NAME "cl-msgdma"
++
++struct cl_msgdma_buf {
++	struct dma_buf              *dmabuf;
++	struct dma_buf_attachment   *att;
++	struct sg_table             *sgt;
++	dma_addr_t                   base;
++	size_t                       len;
++	bool                         valid;
++	/* Engine owns it from queue to dequeue or stop; unsafe to unmap */
++	bool                         device_owned;
++};
++
++/* Only one process at a time may drive a channel; see cl_msgdma_open(). */
++#define CL_MSGDMA_F_BUSY 0
++
++struct cl_msgdma_ctx {
++	/* Outlives the platform device: an open file keeps a reference */
++	struct kref                  ref;
++	/* Set by remove() under lock; every fops entry then fails -ENODEV */
++	bool                         dying;
++	struct device               *dev;
++	struct dma_chan             *dmachan;
++	enum dma_transfer_direction  tdir;
++	enum dma_data_direction      ddir;
++	struct cl_msgdma_buf         bufs[CL_MSGDMA_MAX_BUFS];
++	s16                          cookie_bufid[CL_MSGDMA_MAX_BUFS];
++	u32                          q_offset[CL_MSGDMA_MAX_BUFS];
++	u32                          q_len[CL_MSGDMA_MAX_BUFS];
++	s16                          q_head;
++	s16                          q_tail;
++	/* Occupancy, so the ring holds all slots, not all but one */
++	s16                          q_count;
++	s16                          q_inflight;
++	s16                          deq_head;
++	s16                          deq_tail;
++	/* Occupancy, so the ring holds all slots, not all but one */
++	s16                          deq_count;
++	wait_queue_head_t            wq;
++	atomic_t                     completed;
++	spinlock_t                   qlock;
++	s16                          deq_ids[CL_MSGDMA_MAX_BUFS];
++	bool                         started;
++	/* Blocks submissions from a completion callback during a stop */
++	bool                         stopping;
++	struct miscdevice            misc;
++	struct mutex                 lock;
++	unsigned long                flags;
++	/*
++	 * Bumped every time the channel is stopped, so a waiter blocked in
++	 * CL_MSGDMA_IOC_WAIT_N can tell an abort from a completion.
++	 */
++	atomic_t                     generation;
++};
++
++static void cl_msgdma_submit_next(struct cl_msgdma_ctx *ctx);
++
++static void cl_msgdma_ctx_free(struct kref *ref)
++{
++	kfree(container_of(ref, struct cl_msgdma_ctx, ref));
++}
++
++static void cl_msgdma_complete(void *param)
++{
++	struct cl_msgdma_ctx *ctx = param;
++	unsigned long f;
++	s16 slot;
++	s16 id;
++
++	spin_lock_irqsave(&ctx->qlock, f);
++
++	/* Update queue book keeping */
++	slot = ctx->q_head;
++	id = ctx->cookie_bufid[slot];
++	ctx->q_head = (ctx->q_head + 1) % CL_MSGDMA_MAX_BUFS;
++	ctx->q_count--;
++	ctx->q_inflight--;
++
++	/* Cannot overflow: a buffer is queued once, one entry each */
++	if (ctx->deq_count < CL_MSGDMA_MAX_BUFS) {
++		ctx->deq_ids[ctx->deq_tail] = id;
++		ctx->deq_tail = (ctx->deq_tail + 1) % CL_MSGDMA_MAX_BUFS;
++		ctx->deq_count++;
++	}
++
++	spin_unlock_irqrestore(&ctx->qlock, f);
++
++	/* Increment completion for CPU */
++	atomic_inc(&ctx->completed);
++	wake_up_interruptible(&ctx->wq);
++
++	/* Submit another descriptor if there is one in the queue */
++	cl_msgdma_submit_next(ctx);
++}
++
++static void cl_msgdma_submit_next(struct cl_msgdma_ctx *ctx)
++{
++	unsigned long f;
++	s16 slot;
++	s16 id;
++	u32 offset;
++	u32 len;
++	struct dma_async_tx_descriptor *txd;
++	dma_cookie_t cookie;
++	u32 prep_flags = DMA_PREP_INTERRUPT | DMA_CTRL_ACK;
++
++	/* Held across submission so a stop cannot terminate midway */
++	spin_lock_irqsave(&ctx->qlock, f);
++
++	/* A stop can race this: reached from a completion callback */
++	/* One in flight: the rest of pending_list never reaches the FIFO */
++	if (ctx->stopping || ctx->q_inflight || ctx->q_count == 0)
++		goto out;
++
++	/* Get buffer info from queue */
++	slot = ctx->q_head;
++	id = ctx->cookie_bufid[slot];
++	offset = ctx->q_offset[slot];
++	len = ctx->q_len[slot];
++
++	/* Prepare descriptor for this buffer */
++	txd = dmaengine_prep_slave_single(ctx->dmachan,
++					  ctx->bufs[id].base + offset,
++					  len,
++					  ctx->tdir,
++					  prep_flags);
++	if (!txd) {
++		/* Nothing is in flight, so no completion will retry this */
++		dev_err_ratelimited(ctx->dev, "failed to prepare descriptor\n");
++		goto out;
++	}
++
++	/* Register callback function */
++	txd->callback = cl_msgdma_complete;
++	txd->callback_param = ctx;
++
++	/* Submit descriptor to DMA engine FIFO */
++	cookie = dmaengine_submit(txd);
++	if (dma_submit_error(cookie)) {
++		dev_err_ratelimited(ctx->dev, "failed to submit descriptor\n");
++		goto out;
++	}
++
++	ctx->q_inflight++;
++
++	/* Tell DMA engine to submit the descriptors in its FIFO */
++	dma_async_issue_pending(ctx->dmachan);
++
++out:
++	spin_unlock_irqrestore(&ctx->qlock, f);
++}
++
++static int cl_msgdma_find_free_slot(struct cl_msgdma_ctx *ctx)
++{
++	/* Find first buffer that is available */
++	for (int i = 0; i < CL_MSGDMA_MAX_BUFS; i++) {
++		if (!ctx->bufs[i].valid)
++			return i;
++	}
++	return -ENOSPC;
++}
++
++static int cl_msgdma_reg_slot(struct cl_msgdma_ctx *ctx, int dmabuf_fd,
++			      int *out_id, u64 *out_len)
++{
++	int id = 0;
++	int err = 0;
++	struct dma_buf *dmabuf;
++	struct dma_buf_attachment *att;
++	struct sg_table *sgt;
++
++	/* Find the next free slot id */
++	id = cl_msgdma_find_free_slot(ctx);
++	if (id < 0)
++		return id;
++
++	/* Get a handle to the dma buf */
++	dmabuf = dma_buf_get(dmabuf_fd);
++	if (IS_ERR(dmabuf))
++		return PTR_ERR(dmabuf);
++
++	/* Attach the dma buf to the DMA device */
++	att = dma_buf_attach(dmabuf, ctx->dmachan->device->dev);
++	if (IS_ERR(att)) {
++		err = PTR_ERR(att);
++		goto err_put;
++	}
++
++	/* Map the dma buf */
++	sgt = dma_buf_map_attachment_unlocked(att, DMA_BIDIRECTIONAL);
++	if (IS_ERR(sgt)) {
++		err = PTR_ERR(sgt);
++		goto err_detach;
++	}
++
++	/* Not supporting scatter gather */
++	if (sgt->nents != 1) {
++		err = -EINVAL;
++		goto err_unmap_att;
++	}
++
++	/* A short mapping would leave part of the buffer unreachable */
++	if (sg_dma_len(sgt->sgl) < dmabuf->size) {
++		err = -EINVAL;
++		goto err_unmap_att;
++	}
++
++	/*
++	 * CPU owns the buffer until it's first queued; balanced by the
++	 * end_cpu_access in cl_msgdma_unreg_slot().
++	 */
++	err = dma_buf_begin_cpu_access(dmabuf, ctx->ddir);
++	if (err)
++		goto err_unmap_att;
++
++	/* Store dma buf attributes in the buffer array */
++	ctx->bufs[id].dmabuf = dmabuf;
++	ctx->bufs[id].att = att;
++	ctx->bufs[id].sgt = sgt;
++	ctx->bufs[id].base = sg_dma_address(sgt->sgl);
++	/* The exporter's size: SG segments are page aligned */
++	ctx->bufs[id].len = dmabuf->size;
++	ctx->bufs[id].valid = true;
++	ctx->bufs[id].device_owned = false;
++
++	/* Set output arguments for return */
++	*out_id = id;
++	*out_len = ctx->bufs[id].len;
++
++	return 0;
++
++err_unmap_att:
++	dma_buf_unmap_attachment_unlocked(att, sgt, DMA_BIDIRECTIONAL);
++err_detach:
++	dma_buf_detach(dmabuf, att);
++err_put:
++	dma_buf_put(dmabuf);
++	return err;
++}
++
++static int cl_msgdma_unreg_slot(struct cl_msgdma_ctx *ctx, int id)
++{
++	/* Make sure valid id was given */
++	if (id < 0 || id >= CL_MSGDMA_MAX_BUFS)
++		return -EINVAL;
++
++	/* Make sure slot is actually used */
++	if (!ctx->bufs[id].valid)
++		return -EINVAL;
++
++	/* Also covers a completed transfer that has not been dequeued yet */
++	if (ctx->bufs[id].device_owned)
++		return -EBUSY;
++
++	/* Balance the begin_cpu_access taken in cl_msgdma_reg_slot(). */
++	dma_buf_end_cpu_access(ctx->bufs[id].dmabuf, ctx->ddir);
++
++	/* Unmap the dma buf */
++	dma_buf_unmap_attachment_unlocked(ctx->bufs[id].att, ctx->bufs[id].sgt,
++					  DMA_BIDIRECTIONAL);
++	dma_buf_detach(ctx->bufs[id].dmabuf, ctx->bufs[id].att);
++	dma_buf_put(ctx->bufs[id].dmabuf);
++	ctx->bufs[id].valid = false;
++
++	return 0;
++}
++
++static int cl_msgdma_queue(struct cl_msgdma_ctx *ctx, int id, u32 offset,
++			   u32 len)
++{
++	struct cl_msgdma_buf *buf;
++	unsigned long f;
++	size_t cl_size = dma_get_cache_alignment();
++	bool need_kick = false;
++	int ret;
++
++	/* Make sure id is a valid id */
++	if (id < 0 || id >= CL_MSGDMA_MAX_BUFS || !ctx->bufs[id].valid)
++		return -EINVAL;
++
++	buf = &ctx->bufs[id];
++
++	/* Two transfers cannot share one ownership flag */
++	if (buf->device_owned)
++		return -EBUSY;
++
++	/* A zero length descriptor is not accounted for by the engine */
++	if (len == 0)
++		return -EINVAL;
++
++	/* Check length and offset */
++	if ((u64)offset + (u64)len > buf->len)
++		return -EINVAL;
++
++	/* Cache alignment */
++	if ((offset & (cl_size - 1)) || (len & (cl_size - 1)))
++		return -EINVAL;
++
++	/* Check queue isn't full */
++	spin_lock_irqsave(&ctx->qlock, f);
++	if (ctx->q_count == CL_MSGDMA_MAX_BUFS) {
++		spin_unlock_irqrestore(&ctx->qlock, f);
++		return -EAGAIN;
++	}
++	spin_unlock_irqrestore(&ctx->qlock, f);
++
++	/* Hand the buffer to the DMA device before it can be submitted. */
++	ret = dma_buf_end_cpu_access(buf->dmabuf, ctx->ddir);
++	if (ret)
++		return ret;
++	buf->device_owned = true;
++
++	/* Track descriptor parameters in queue */
++	spin_lock_irqsave(&ctx->qlock, f);
++	ctx->cookie_bufid[ctx->q_tail] = (s16)id;
++	ctx->q_offset[ctx->q_tail] = offset;
++	ctx->q_len[ctx->q_tail] = len;
++	ctx->q_tail = (ctx->q_tail + 1) % CL_MSGDMA_MAX_BUFS;
++	ctx->q_count++;
++
++	/* Check if DMA is running, if so we may need to kick this descriptor */
++	if (ctx->started && ctx->q_inflight == 0)
++		need_kick = true;
++
++	spin_unlock_irqrestore(&ctx->qlock, f);
++
++	/* Send descriptors to DMA if needed */
++	if (need_kick)
++		cl_msgdma_submit_next(ctx);
++
++	return 0;
++}
++
++static void cl_msgdma_stop(struct cl_msgdma_ctx *ctx)
++{
++	unsigned long f;
++	int ret;
++
++	/* Shut the submission path before anything else completes */
++	spin_lock_irqsave(&ctx->qlock, f);
++	ctx->stopping = true;
++	spin_unlock_irqrestore(&ctx->qlock, f);
++
++	/* A half-stopped engine will not run the next transfer */
++	ret = dmaengine_terminate_sync(ctx->dmachan);
++	if (ret)
++		dev_warn(ctx->dev, "failed to terminate dma channel: %d\n", ret);
++
++	spin_lock_irqsave(&ctx->qlock, f);
++
++	/* Reset the queue variables */
++	ctx->q_head = ctx->q_tail = ctx->q_count = ctx->q_inflight = 0;
++	ctx->deq_head = ctx->deq_tail = ctx->deq_count = 0;
++	atomic_set(&ctx->completed, 0);
++	ctx->started = false;
++	ctx->stopping = false;
++
++	spin_unlock_irqrestore(&ctx->qlock, f);
++
++	/* Avoids stale reads after an abort; sleeps, so no lock held */
++	for (int i = 0; i < CL_MSGDMA_MAX_BUFS; i++) {
++		if (!ctx->bufs[i].valid || !ctx->bufs[i].device_owned)
++			continue;
++
++		dma_buf_begin_cpu_access(ctx->bufs[i].dmabuf, ctx->ddir);
++		ctx->bufs[i].device_owned = false;
++	}
++
++	/* The reset count can never reach a waiter's target */
++	atomic_inc(&ctx->generation);
++	wake_up_all(&ctx->wq);
++}
++
++/* Takes the context lock unless the platform device is already going away */
++static int cl_msgdma_lock_live(struct cl_msgdma_ctx *ctx)
++{
++	mutex_lock(&ctx->lock);
++	if (ctx->dying) {
++		mutex_unlock(&ctx->lock);
++		return -ENODEV;
++	}
++
++	return 0;
++}
++
++static int cl_msgdma_open(struct inode *inode, struct file *fd)
++{
++	/* Set the context device */
++	struct cl_msgdma_ctx *ctx;
++	int ret;
++
++	ctx = container_of(fd->private_data, struct cl_msgdma_ctx, misc);
++
++	/* Slots and queue state are per channel, not per file */
++	if (test_and_set_bit(CL_MSGDMA_F_BUSY, &ctx->flags))
++		return -EBUSY;
++
++	ret = cl_msgdma_lock_live(ctx);
++	if (ret) {
++		clear_bit(CL_MSGDMA_F_BUSY, &ctx->flags);
++		return ret;
++	}
++
++	/* Held until release(), so an unbind cannot free ctx under this file */
++	kref_get(&ctx->ref);
++	mutex_unlock(&ctx->lock);
++
++	fd->private_data = ctx;
++	return 0;
++}
++
++static int cl_msgdma_release(struct inode *inode, struct file *fd)
++{
++	struct cl_msgdma_ctx *ctx = fd->private_data;
++
++	/*
++	 * Buffers and queue state outlive the file, so tear them down here.
++	 * Stopping first is what returns the buffers to the CPU and lets the
++	 * unregister below succeed.
++	 */
++	mutex_lock(&ctx->lock);
++	/* remove() already did both; a second stop hits a released channel */
++	if (!ctx->dying) {
++		cl_msgdma_stop(ctx);
++		for (int i = 0; i < CL_MSGDMA_MAX_BUFS; i++)
++			cl_msgdma_unreg_slot(ctx, i);
++	}
++	mutex_unlock(&ctx->lock);
++
++	clear_bit(CL_MSGDMA_F_BUSY, &ctx->flags);
++
++	kref_put(&ctx->ref, cl_msgdma_ctx_free);
++
++	return 0;
++}
++
++static long cl_msgdma_ioctl(struct file *fd, unsigned int cmd,
++			    unsigned long arg)
++{
++	struct cl_msgdma_ctx *ctx = fd->private_data;
++
++	switch (cmd) {
++	/* Register a dmabuf in the buffer array */
++	case CL_MSGDMA_IOC_REG: {
++		struct cl_msgdma_reg reg;
++		int id;
++		u64 len;
++		int ret;
++
++		/* Get data from userspace */
++		if (copy_from_user(&reg, (void __user *)arg, sizeof(reg)))
++			return -EFAULT;
++
++		/* Register the dma buf to a slot in the buffer array */
++		ret = cl_msgdma_lock_live(ctx);
++		if (ret)
++			return ret;
++		ret = cl_msgdma_reg_slot(ctx, reg.dmabuf_fd, &id, &len);
++		mutex_unlock(&ctx->lock);
++
++		if (ret)
++			return ret;
++
++		/* Set the output variables */
++		reg.buf_id = id;
++		reg.dma_len = len;
++
++		/* Send the data back to userspace */
++		if (copy_to_user((void __user *)arg, &reg, sizeof(reg))) {
++			/* Userspace never got the id, so cannot free it */
++			mutex_lock(&ctx->lock);
++			cl_msgdma_unreg_slot(ctx, id);
++			mutex_unlock(&ctx->lock);
++			return -EFAULT;
++		}
++
++		return 0;
++	}
++
++	/* Unregister a dma buf in the buffer array */
++	case CL_MSGDMA_IOC_UNREG: {
++		struct cl_msgdma_unreg reg;
++		int ret;
++
++		/* Get data from userspace */
++		if (copy_from_user(&reg, (void __user *)arg, sizeof(reg)))
++			return -EFAULT;
++
++		/* Unregister the dma buf from the buffer array */
++		ret = cl_msgdma_lock_live(ctx);
++		if (ret)
++			return ret;
++		ret = cl_msgdma_unreg_slot(ctx, reg.buf_id);
++		mutex_unlock(&ctx->lock);
++
++		return ret;
++	}
++
++	/* Queue a buffer to become a descriptor */
++	case CL_MSGDMA_IOC_QUEUE: {
++		struct cl_msgdma_queue queue;
++		int ret;
++
++		/* Get data from userspace */
++		if (copy_from_user(&queue, (void __user *)arg, sizeof(queue)))
++			return -EFAULT;
++
++		/* Queue the buffer */
++		ret = cl_msgdma_lock_live(ctx);
++		if (ret)
++			return ret;
++		ret = cl_msgdma_queue(ctx, queue.buf_id, queue.offset, queue.len);
++		mutex_unlock(&ctx->lock);
++
++		return ret;
++	}
++
++	/* Start the DMA engine */
++	case CL_MSGDMA_IOC_KICK: {
++		unsigned long f;
++		int ret;
++
++		/* Held so the channel cannot be released mid-submission */
++		ret = cl_msgdma_lock_live(ctx);
++		if (ret)
++			return ret;
++
++		/* Mark the channel started so descriptors get submitted */
++		spin_lock_irqsave(&ctx->qlock, f);
++		ctx->started = true;
++		spin_unlock_irqrestore(&ctx->qlock, f);
++
++		/* Submit the next descriptor to the DMA engine */
++		cl_msgdma_submit_next(ctx);
++
++		mutex_unlock(&ctx->lock);
++
++		return 0;
++	}
++
++	/* Wait for the completion count to reach a target */
++	case CL_MSGDMA_IOC_WAIT_N: {
++		struct cl_msgdma_waitn wait;
++		u32 target;
++		u32 gen;
++		int ret;
++
++		/* Get data from userspace */
++		if (copy_from_user(&wait, (void __user *)arg, sizeof(wait)))
++			return -EFAULT;
++
++		/* Absolute, so a completion racing this call still counts */
++		gen = atomic_read(&ctx->generation);
++		target = wait.need;
++
++		/* Also wakes on dying, or a caller after remove() hangs */
++		ret = wait_event_interruptible(ctx->wq,
++			(u32)atomic_read(&ctx->completed) >= target ||
++			atomic_read(&ctx->generation) != gen ||
++			READ_ONCE(ctx->dying));
++		if (ret)
++			return ret;
++
++		if (READ_ONCE(ctx->dying))
++			return -ENODEV;
++
++		/* An abort resets the counter, so the target is unreachable */
++		if (atomic_read(&ctx->generation) != gen)
++			return -ECANCELED;
++
++		return 0;
++	}
++
++	/* Return the number of completed descriptors */
++	case CL_MSGDMA_IOC_GET_COUNT: {
++		struct cl_msgdma_count count = {
++			.completed = atomic_read(&ctx->completed)
++		};
++
++		/* Send data to userspace */
++		if (copy_to_user((void __user *)arg, &count, sizeof(count)))
++			return -EFAULT;
++
++		return 0;
++	}
++
++	/* Return FIFO completed descriptor dma buf id */
++	case CL_MSGDMA_IOC_DEQUEUE: {
++		unsigned long f;
++		struct cl_msgdma_dequeue deq;
++		int ret;
++
++		/* Held for device_owned and the buffer array */
++		ret = cl_msgdma_lock_live(ctx);
++		if (ret)
++			return ret;
++		spin_lock_irqsave(&ctx->qlock, f);
++
++		/* Make sure there is something in the dequeue */
++		if (ctx->deq_count == 0) {
++			spin_unlock_irqrestore(&ctx->qlock, f);
++			mutex_unlock(&ctx->lock);
++			return -EAGAIN;
++		}
++
++		/* Peek only: a failure below must leave it retriable */
++		deq.buf_id = ctx->deq_ids[ctx->deq_head];
++
++		spin_unlock_irqrestore(&ctx->qlock, f);
++
++		/* Hand the buffer back to the CPU before userspace reads */
++		ret = dma_buf_begin_cpu_access(ctx->bufs[deq.buf_id].dmabuf,
++					       ctx->ddir);
++		if (ret) {
++			mutex_unlock(&ctx->lock);
++			return ret;
++		}
++
++		/* Send data to userspace */
++		if (copy_to_user((void __user *)arg, &deq, sizeof(deq))) {
++			dma_buf_end_cpu_access(ctx->bufs[deq.buf_id].dmabuf,
++					       ctx->ddir);
++			mutex_unlock(&ctx->lock);
++			return -EFAULT;
++		}
++
++		/* Both steps succeeded, so the entry can be consumed */
++		ctx->bufs[deq.buf_id].device_owned = false;
++		spin_lock_irqsave(&ctx->qlock, f);
++		ctx->deq_head = (ctx->deq_head + 1) % CL_MSGDMA_MAX_BUFS;
++		ctx->deq_count--;
++		spin_unlock_irqrestore(&ctx->qlock, f);
++		mutex_unlock(&ctx->lock);
++
++		return 0;
++	}
++
++	/* Stop the DMA engine */
++	case CL_MSGDMA_IOC_ABORT: {
++		int ret;
++
++		ret = cl_msgdma_lock_live(ctx);
++		if (ret)
++			return ret;
++		cl_msgdma_stop(ctx);
++		mutex_unlock(&ctx->lock);
++		return 0;
++	}
++	default:
++		return -ENOTTY;
++	}
++}
++
++static const struct file_operations cl_msgdma_fops = {
++	.owner          = THIS_MODULE,
++	.open           = cl_msgdma_open,
++	.release        = cl_msgdma_release,
++	.unlocked_ioctl = cl_msgdma_ioctl,
++	/* Every ioctl argument is a fixed-width struct, so no translation. */
++	.compat_ioctl   = compat_ptr_ioctl,
++	.llseek         = noop_llseek,
++};
++
++static int cl_msgdma_register_node(struct cl_msgdma_ctx *ctx,
++				   struct device *parent, const char *name)
++{
++	int ret;
++
++	/* Set direction of DMA based on DTS dma-names */
++	ctx->ddir = strcmp(name, "rx") == 0 ? DMA_FROM_DEVICE : DMA_TO_DEVICE;
++	ctx->tdir = strcmp(name, "rx") == 0 ? DMA_DEV_TO_MEM : DMA_MEM_TO_DEV;
++
++	/* Initialize queue / state variables */
++	init_waitqueue_head(&ctx->wq);
++	atomic_set(&ctx->completed, 0);
++	atomic_set(&ctx->generation, 0);
++	mutex_init(&ctx->lock);
++	spin_lock_init(&ctx->qlock);
++	ctx->q_head = ctx->q_tail = ctx->q_count = ctx->q_inflight = 0;
++	ctx->deq_head = ctx->deq_tail = ctx->deq_count = 0;
++	ctx->started = false;
++	ctx->flags = 0;
++
++	/* Setup misc device */
++	ctx->misc.minor = MISC_DYNAMIC_MINOR;
++	ctx->misc.name = strcmp(name, "rx") == 0 ? "cl_msgdma_rx" : "cl_msgdma_tx";
++	ctx->misc.fops = &cl_msgdma_fops;
++	ctx->misc.parent = parent;
++
++	/* Register misc device */
++	ret = misc_register(&ctx->misc);
++	if (ret)
++		return ret;
++
++	/* Print that we successfully registered the device */
++	dev_info(parent, "registered /dev/%s\n", ctx->misc.name);
++
++	return 0;
++}
++
++static int cl_msgdma_probe(struct platform_device *pdev)
++{
++	struct cl_msgdma_ctx *ctx = NULL;
++	const char *chan_str = NULL;
++	int ret = 0;
++
++	/* Not devm: an open file can outlive the platform device */
++	ctx = kzalloc(sizeof(*ctx), GFP_KERNEL);
++	if (!ctx)
++		return -ENOMEM;
++	kref_init(&ctx->ref);
++	ctx->dev = &pdev->dev;
++
++	/* Get DMA chan name from DTS */
++	if (of_property_read_string(pdev->dev.of_node, "dma-names", &chan_str)) {
++		dev_err(&pdev->dev, "dma_chan name not found in devicetree.\n");
++		ret = -ENODEV;
++		goto err_put;
++	}
++
++	/* Request DMA chan name from DMA engine */
++	ctx->dmachan = dma_request_chan(&pdev->dev, chan_str);
++	if (IS_ERR(ctx->dmachan)) {
++		ret = dev_err_probe(&pdev->dev, PTR_ERR(ctx->dmachan),
++				    "failed to request dma channel\n");
++		ctx->dmachan = NULL;
++		goto err_put;
++	}
++
++	/* Register misc devices */
++	ret = cl_msgdma_register_node(ctx, &pdev->dev, chan_str);
++	if (ret)
++		goto err_release;
++
++	/* Set the platform data */
++	platform_set_drvdata(pdev, ctx);
++
++	/* Print that we successfully probed */
++	dev_notice(&pdev->dev, "CL mSGDMA driver probe success\n");
++
++	return 0;
++
++err_release:
++	dma_release_channel(ctx->dmachan);
++err_put:
++	kref_put(&ctx->ref, cl_msgdma_ctx_free);
++	return ret;
++}
++
++static void cl_msgdma_remove(struct platform_device *pdev)
++{
++	struct cl_msgdma_ctx *ctx = platform_get_drvdata(pdev);
++
++	/* Close the door on new opens before tearing anything down */
++	misc_deregister(&ctx->misc);
++
++	/* Held so this cannot interleave with an ioctl on a surviving file */
++	mutex_lock(&ctx->lock);
++	/* WRITE_ONCE: CL_MSGDMA_IOC_WAIT_N reads this outside the lock */
++	WRITE_ONCE(ctx->dying, true);
++
++	/* Stop DMA, which also hands every queued buffer back to the CPU */
++	cl_msgdma_stop(ctx);
++
++	/* Unregister all slots that are in use */
++	for (int i = 0; i < CL_MSGDMA_MAX_BUFS; i++) {
++		if (ctx->bufs[i].valid)
++			cl_msgdma_unreg_slot(ctx, i);
++	}
++
++	/* Release DMA channel */
++	dma_release_channel(ctx->dmachan);
++	ctx->dmachan = NULL;
++	mutex_unlock(&ctx->lock);
++
++	/* Set platform data to NULL */
++	platform_set_drvdata(pdev, NULL);
++
++	/* Print that we successfully removed the device */
++	dev_notice(&pdev->dev, "CL mSGDMA driver removed\n");
++
++	/* A surviving open file holds its own reference; last put frees ctx */
++	kref_put(&ctx->ref, cl_msgdma_ctx_free);
++}
++
++static const struct of_device_id cl_msgdma_match[] = {
++	{
++		.compatible = "cl,msgdma",
++	},
++	{},
++};
++MODULE_DEVICE_TABLE(of, cl_msgdma_match);
++
++static struct platform_driver cl_msgdma_driver = {
++	.probe = cl_msgdma_probe,
++	.remove = cl_msgdma_remove,
++	.driver = {
++		.name = DRV_NAME,
++		.of_match_table = cl_msgdma_match,
++	},
++};
++
++module_platform_driver(cl_msgdma_driver);
++
++MODULE_DESCRIPTION("CL mSGDMA Device Driver");
++MODULE_AUTHOR("Critical Link, LLC");
++MODULE_LICENSE("GPL");
++MODULE_IMPORT_NS("DMA_BUF");
+diff --git a/include/uapi/linux/cl_msgdma.h b/include/uapi/linux/cl_msgdma.h
+new file mode 100644
+index 000000000000..67ea79cfc9c6
+--- /dev/null
++++ b/include/uapi/linux/cl_msgdma.h
+@@ -0,0 +1,58 @@
++/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
++/*
++ * Userspace interface to the Critical Link mSGDMA dma-buf shim, which lets
++ * userspace hand dma-buf file descriptors to a dmaengine channel to perform
++ * DMA transactions.
++ *
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++#ifndef _UAPI_LINUX_CL_MSGDMA_H_
++#define _UAPI_LINUX_CL_MSGDMA_H_
++
++#include <linux/types.h>
++#include <linux/ioctl.h>
++
++/* This is the maximum number of buffers and queue depth */
++#define CL_MSGDMA_MAX_BUFS 32
++
++#define CL_MSGDMA_IOC_MAGIC 'J'
++
++struct cl_msgdma_reg {
++	__s32 dmabuf_fd; /* (in)  buffer file id */
++	__s32 buf_id;    /* (out) buffer id */
++	__u64 dma_len;   /* (out) mapped length (bytes) */
++};
++
++struct cl_msgdma_unreg {
++	__s32 buf_id;    /* (in)  buffer id */
++};
++
++struct cl_msgdma_queue {
++	__s32 buf_id;    /* (in)  buffer id */
++	__u32 offset;    /* (in)  byte offset into buffer */
++	__u32 len;       /* (in)  number of bytes to xfer */
++};
++
++struct cl_msgdma_waitn {
++	__u32 need;      /* (in)  total completed count to wait for */
++};
++
++struct cl_msgdma_count {
++	__u32 completed; /* (out) number of buffers completed */
++};
++
++struct cl_msgdma_dequeue {
++	__s32 buf_id;    /* (out) returns next completed buffer (FIFO) */
++};
++
++#define CL_MSGDMA_IOC_REG	_IOWR(CL_MSGDMA_IOC_MAGIC, 0x01, struct cl_msgdma_reg)
++#define CL_MSGDMA_IOC_UNREG	_IOW(CL_MSGDMA_IOC_MAGIC, 0x02, struct cl_msgdma_unreg)
++#define CL_MSGDMA_IOC_QUEUE	_IOW(CL_MSGDMA_IOC_MAGIC, 0x03, struct cl_msgdma_queue)
++#define CL_MSGDMA_IOC_KICK	_IO(CL_MSGDMA_IOC_MAGIC, 0x04)
++#define CL_MSGDMA_IOC_WAIT_N	_IOW(CL_MSGDMA_IOC_MAGIC, 0x05, struct cl_msgdma_waitn)
++#define CL_MSGDMA_IOC_ABORT	_IO(CL_MSGDMA_IOC_MAGIC, 0x06)
++#define CL_MSGDMA_IOC_GET_COUNT	_IOR(CL_MSGDMA_IOC_MAGIC, 0x07, struct cl_msgdma_count)
++#define CL_MSGDMA_IOC_DEQUEUE	_IOR(CL_MSGDMA_IOC_MAGIC, 0x08, struct cl_msgdma_dequeue)
++
++#endif
+-- 
+2.43.7
+

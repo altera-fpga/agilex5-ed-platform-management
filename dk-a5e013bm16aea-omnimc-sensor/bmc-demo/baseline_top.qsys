@@ -2255,13 +2255,15 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;parameterValueMap&gt;
                         &lt;entry&gt;
                             &lt;key&gt;associatedAddressablePoint&lt;/key&gt;
+                            &lt;value&gt;u_fabric_subsys.lwhps2fpga_bridge&lt;/value&gt;
                         &lt;/entry&gt;
                         &lt;entry&gt;
                             &lt;key&gt;associatedClock&lt;/key&gt;
+                            &lt;value&gt;system_clock_in&lt;/value&gt;
                         &lt;/entry&gt;
                         &lt;entry&gt;
                             &lt;key&gt;associatedReset&lt;/key&gt;
-                            &lt;value&gt;&lt;/value&gt;
+                            &lt;value&gt;system_reset_in&lt;/value&gt;
                         &lt;/entry&gt;
                         &lt;entry&gt;
                             &lt;key&gt;bridgedReceiverOffset&lt;/key&gt;
