@@ -1,0 +1,54 @@
+#!/bin/sh
+set -u
+
+# MAX6621 checks its PECI channels only at probe, so rebind it once the host
+# reaches S0. Unbind on S0 loss so phosphor-hwmon stops instead of failing.
+DRV=/sys/bus/i2c/drivers/max6621
+POLL=5
+TRIES=12
+
+find_dev() {
+    for d in /sys/bus/i2c/devices/*; do
+        grep -qsx max6621 "$d/name" && { basename "$d"; return; }
+    done
+}
+
+s0_pwrok() {
+    if command -v gpiofind >/dev/null 2>&1; then
+        gpioget $(gpiofind S0_PWROK) 2>/dev/null
+    else
+        gpioget --numeric S0_PWROK 2>/dev/null
+    fi
+}
+
+bound() { [ -e "/sys/bus/i2c/devices/$DEV/driver" ]; }
+has_temps() { ls /sys/bus/i2c/devices/$DEV/hwmon/hwmon*/temp*_input >/dev/null 2>&1; }
+
+DEV=$(find_dev)
+[ -n "$DEV" ] || { echo "no max6621 in the device tree" >&2; exit 0; }
+
+last=0
+left=0
+while :; do
+    now=$(s0_pwrok)
+    [ -n "$now" ] || { sleep $POLL; continue; }
+    if [ "$now" = 1 ]; then
+        [ "$last" != 1 ] && left=$TRIES
+        if [ "$left" -gt 0 ] && ! has_temps; then
+            bound && echo "$DEV" > $DRV/unbind
+            echo "$DEV" > $DRV/bind 2>/dev/null
+            left=$((left - 1))
+            if has_temps; then
+                echo "$DEV: PECI channels up"
+                left=0
+            elif [ "$left" -eq 0 ]; then
+                echo "$DEV: no PECI channels after S0" >&2
+            fi
+        fi
+    elif [ "$last" = 1 ] && bound; then
+        echo "$DEV" > $DRV/unbind
+        echo "$DEV: host left S0, unbound"
+    fi
+    last=$now
+    sleep $POLL
+done

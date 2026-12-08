@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AST2600 personality for sio_config: the identity the Birch Stream BIOS
+  detects (chip ID 0x26; BIOS analysis S01, S02 and capture case AC-C01) and
+  the logical-device reset values of this personality:
+    index 0x28 = 0xA8;
+    LDN 02 SUART1: disabled, base 0x3F8, IRQ 4, type 2;
+    LDN 03 SUART2: disabled, base 0x2F8, IRQ 3, type 2;
+    LDN 0E mailbox: disabled, base 0xCC0, IRQ 9, type 1.
+  The BIOS (PiAst, AC-V02) enables SUART1/2 and moves the mailbox to 0x600.
+  scripts/vds/create_target_sys.tcl configures sio_config_0 from this file.
+-->
+<ip>
+ <presets version="12.1">
+  <preset
+     name="AST2600"
+     kind="sio_config"
+     version="All"
+     description="ASPEED AST2600 Super I/O identity and reset values">
+    <parameter name="CHIP_ID" value="38" />
+    <parameter name="SCR28_RESET" value="168" />
+    <parameter name="LDN2_30" value="0" />
+    <parameter name="LDN2_60" value="3" />
+    <parameter name="LDN2_61" value="248" />
+    <parameter name="LDN2_70" value="4" />
+    <parameter name="LDN2_71" value="2" />
+    <parameter name="LDN3_30" value="0" />
+    <parameter name="LDN3_60" value="2" />
+    <parameter name="LDN3_61" value="248" />
+    <parameter name="LDN3_70" value="3" />
+    <parameter name="LDN3_71" value="2" />
+    <parameter name="LDNE_30" value="0" />
+    <parameter name="LDNE_60" value="12" />
+    <parameter name="LDNE_61" value="192" />
+    <parameter name="LDNE_70" value="9" />
+    <parameter name="LDNE_71" value="1" />
+  </preset>
+ </presets>
+</ip>

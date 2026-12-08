@@ -1,0 +1,51 @@
+From aec06b9ea42e107b55a59ada6d5a6e640d3fd0a9 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 7 Aug 2026 17:44:30 -0400
+Subject: [PATCH 12/13] mity_a5e: Point bootfile at the kernel image the boot
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ script loads
+
+Nothing in the boot path reads this. The boot script loads /boot/Image with
+ext2load and starts it with booti; bootfile only supplies a default filename
+to pxe and bootelf, neither of which these boards use.
+
+It is still worth being accurate for anyone reading printenv. env/Kconfig
+defaults it to kernel.itb for SoC64 boards that boot a FIT image, which is
+misleading here because no such image is on the card.
+
+Removing the variable would be a far wider change. arch/arm/Kconfig selects
+USE_BOOTFILE unconditionally for SPL_ATF && TARGET_SOCFPGA_SOC64, and
+socfpga_soc64_common.h expands CONFIG_BOOTFILE in four places without a
+guard, so turning the symbol off stops that header compiling.
+---
+ configs/socfpga_mitysbc_a5e_defconfig | 1 +
+ configs/socfpga_mitysom_a5e_defconfig | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/configs/socfpga_mitysbc_a5e_defconfig b/configs/socfpga_mitysbc_a5e_defconfig
+index b7cba7f335e..07b10836b36 100644
+--- a/configs/socfpga_mitysbc_a5e_defconfig
++++ b/configs/socfpga_mitysbc_a5e_defconfig
+@@ -77,6 +77,7 @@ CONFIG_CMD_TIMER=y
+ CONFIG_OF_LIST=""
+ CONFIG_ENV_IS_IN_FAT=y
+ CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
++CONFIG_BOOTFILE="Image"
+ CONFIG_NET_RANDOM_ETHADDR=y
+ CONFIG_DM_WARN=y
+ CONFIG_SPL_DM_WARN=y
+diff --git a/configs/socfpga_mitysom_a5e_defconfig b/configs/socfpga_mitysom_a5e_defconfig
+index d8a40e8ef34..a848cc2c5fc 100644
+--- a/configs/socfpga_mitysom_a5e_defconfig
++++ b/configs/socfpga_mitysom_a5e_defconfig
+@@ -77,6 +77,7 @@ CONFIG_CMD_TIMER=y
+ CONFIG_OF_LIST=""
+ CONFIG_ENV_IS_IN_FAT=y
+ CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
++CONFIG_BOOTFILE="Image"
+ CONFIG_NET_RANDOM_ETHADDR=y
+ CONFIG_DM_WARN=y
+ CONFIG_SPL_DM_WARN=y
+-- 
+2.43.7
+

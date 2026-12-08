@@ -1,0 +1,81 @@
+From 0b12a24b8ac49acff3cda7561127c49aa0445479 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 7 Aug 2026 15:44:39 -0400
+Subject: [PATCH 09/13] mity_a5e: Enable the QSPI boot flash so it can be
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ reflashed from U-Boot
+
+---
+ arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi | 56 ++++++++++++++++++++++
+ 1 file changed, 56 insertions(+)
+
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi b/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
+index d6ae9915d1f..2366a6db570 100644
+--- a/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
++++ b/arch/arm/dts/socfpga_agilex5_mity_a5e.dtsi
+@@ -59,6 +59,62 @@
+ 	status = "okay";
+ };
+ 
++/*
++ * MitySOM / MitySBC includes a QSPI NOR flash device as the first stage boot
++ * medium. Typically this is flashed with a JIC file via JTAG, but it may also
++ * be flashed with an RPD file from on-device by enabling this node.
++ */
++&qspi {
++	/delete-property/ cdns,fifo-depth;
++
++	/* Enable access to the first stage boot flash */
++	status = "okay";
++
++	flash@0 {
++		compatible = "jedec,spi-nor";
++		reg = <0>;
++
++		/*
++		 * 100 MHz is supported for most commands but may require
++		 * additional tuning.
++		 */
++		spi-max-frequency = <50000000>;
++
++		/*
++		 * Note that Altera has not marked their compatible for the
++		 * QSPI controller as supporting quad TX, so this results in a
++		 * warning at boot. The TRM indicates it's supported for HPS
++		 * access though and Altera's own socdk device tree upstream
++		 * sets it, so leave it here and we'll have it ready to go if
++		 * they ever do mark support. In some quick testing though, it
++		 * doesn't make much difference since programming is so slow
++		 * anyway. The QSPI controller driver unconditionally marks
++		 * support for quad RX.
++		 */
++		spi-tx-bus-width = <4>;
++		spi-rx-bus-width = <4>;
++
++		m25p,fast-read;
++
++		cdns,read-delay = <1>;
++		cdns,tshsl-ns = <50>;
++		cdns,tsd2d-ns = <50>;
++		cdns,tchsh-ns = <4>;
++		cdns,tslch-ns = <4>;
++
++		partitions {
++			compatible = "fixed-partitions";
++			#address-cells = <1>;
++			#size-cells = <1>;
++
++			qspi_boot: partition@0 {
++				reg = <0x0 0x2000000>;
++				label = "u-boot";
++			};
++		};
++	};
++};
++
+ &timer0 {
+ 	status = "okay";
+ };
+-- 
+2.43.7
+

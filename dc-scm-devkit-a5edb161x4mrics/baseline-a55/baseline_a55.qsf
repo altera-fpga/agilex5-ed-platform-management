@@ -1,0 +1,717 @@
+# -------------------------------------------------------------------------- #
+#
+# Copyright (C) 2025  Altera Corporation. All rights reserved.
+# Your use of Altera Corporation's design tools, logic functions
+# and other software and tools, and any partner logic
+# functions, and any output files from any of the foregoing
+# (including device programming or simulation files), and any
+# associated documentation or information are expressly subject
+# to the terms and conditions of the Altera Program License
+# Subscription Agreement, the Altera Quartus Prime License Agreement,
+# the Altera IP License Agreement, or other applicable license
+# agreement, including, without limitation, that your use is for
+# the sole purpose of programming logic devices manufactured by
+# Altera and sold by Altera or its authorized distributors.  Please
+# refer to the Altera Software License Subscription Agreements
+# on the Quartus Prime software download page.
+#
+# -------------------------------------------------------------------------- #
+#
+# Quartus Prime
+# Version 25.1.0 Build 109 02/26/2025 SC Pro Edition
+# Date created = 15:43:58  March 05, 2025
+#
+# -------------------------------------------------------------------------- #
+
+
+# Quartus version assignments
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 24.3.0
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 SP0.04,0.08,0.11,0.12,0.13,0.18,0.19 Pro Edition"
+
+
+# Device properties
+set_global_assignment -name DEVICE A5ED013BB23AE4SR1
+set_global_assignment -name FAMILY "Agilex 5"
+
+
+# Toplevel and toplevel RTL
+set_global_assignment -name TOP_LEVEL_ENTITY baseline_a55
+
+
+# Flow assignments
+# Put all reports into the output_files directory
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+# Set the default parallelization to 4
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
+# Define the board as default
+#set_global_assignment -name BOARD default
+# Convert timing failures to errors
+set_global_assignment -name PROMOTE_WARNING_TO_ERROR 332148
+# Include custom IP in IP search path
+set_global_assignment -name IP_SEARCH_PATHS "custom_ip/espi_v2/custom_ip/**/*; custom_ip/**/*; ip/fabric_subsys/**/*; ip/shell_subsys/**/*"
+# Disable assembler during "play button" flow
+set_global_assignment -name FLOW_DISABLE_ASSEMBLER ON
+# Disable spawning the Timing Analyzer GUI during the "play button" flow
+set_global_assignment -name FLOW_ENABLE_INTERACTIVE_TIMING_ANALYZER OFF
+# Promote pins without location assignments to errors
+#set_global_assignment -name PROMOTE_WARNING_TO_ERROR 12677
+
+
+# Configuration Assignments
+set_global_assignment -name STRATIXV_CONFIGURATION_SCHEME "ACTIVE SERIAL X4"
+set_global_assignment -name ACTIVE_SERIAL_CLOCK AS_FREQ_100MHZ
+set_global_assignment -name HPS_DAP_NO_CERTIFICATE on
+set_global_assignment -name QSPI_OWNERSHIP HPS
+set_global_assignment -name ENABLE_INTERMEDIATE_SNAPSHOTS ON
+set_global_assignment -name USE_HPS_COLD_RESET SDM_IO10
+set_global_assignment -name USE_CONF_DONE SDM_IO16
+set_global_assignment -name USE_INIT_DONE SDM_IO0
+set_global_assignment -name SDM_DIRECT_TO_FACTORY_IMAGE SDM_IO13
+set_global_assignment -name HPS_INITIALIZATION "AFTER INIT_DONE"
+set_global_assignment -name DEVICE_INITIALIZATION_CLOCK OSC_CLK_1_25MHZ
+set_global_assignment -name HPS_DAP_SPLIT_MODE "SDM PINS"
+
+set_global_assignment -name USE_CHECKSUM_AS_USERCODE OFF
+set_global_assignment -name AUTO_RESTART_CONFIGURATION OFF
+# Default value is Flash, but it must be set to other value to avoid conflict the QSPI_OWNERSHIP.
+set_global_assignment -name PROGRAMMING_BITSTREAM_ENCRYPTION_KEY_SELECT eFuses
+
+# I/O bank supply voltages as wired on the a5ed-b16-1x4-mri-cs board. Stated
+# explicitly so the fitter cannot infer a voltage for a bank this design has no
+# pins in.
+set_global_assignment -name IOBANK_VCCIO 1.1V -section_id 3A_B
+set_global_assignment -name IOBANK_VCCIO 1.1V -section_id 3A_T
+set_global_assignment -name IOBANK_VCCIO 3.3V -section_id 5A
+set_global_assignment -name IOBANK_VCCIO 3.3V -section_id 5B
+set_global_assignment -name IOBANK_VCCIO 1.8V -section_id 6A
+set_global_assignment -name IOBANK_VCCIO 1.8V -section_id 6B
+set_global_assignment -name IOBANK_VCCIO 3.3V -section_id 6C
+set_global_assignment -name IOBANK_VCCIO 3.3V -section_id 6D
+
+# Pin location and IO standard assignments
+# Clocks, resets, GPIO
+#set_location_assignment PIN_AJ27 -to pll_refclk_100
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to pll_refclk_100 -entity baseline_a55
+#set_instance_assignment -name INPUT_TERMINATION OFF -to pll_refclk_100
+#set_location_assignment PIN_M1 -to fpga_reset_n
+#set_instance_assignment -name IO_STANDARD "1.1-V" -to fpga_reset_n -entity baseline_a55
+#set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_reset_n -entity baseline_a55
+#set_location_assignment PIN_L1 -to fpga_user_push_buttons[0]
+#set_instance_assignment -name IO_STANDARD "1.1-V" -to fpga_user_push_buttons[0] -entity baseline_a55
+#set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_user_push_buttons[0] -entity baseline_a55
+#set_location_assignment PIN_K1 -to fpga_user_leds[0]
+#set_instance_assignment -name IO_STANDARD "1.1-V" -to fpga_user_leds[0] -entity baseline_a55
+#set_location_assignment PIN_L2 -to fpga_user_leds[1]
+#set_instance_assignment -name IO_STANDARD "1.1-V" -to fpga_user_leds[1] -entity baseline_a55
+#set_instance_assignment -name CURRENT_STRENGTH_NEW 12MA -to fpga_user_leds[0] -entity baseline_a55
+#set_instance_assignment -name CURRENT_STRENGTH_NEW 12MA -to fpga_user_leds[1] -entity baseline_a55
+#set_instance_assignment -name SLEW_RATE 0 -to fpga_user_leds[0] -entity baseline_a55
+#set_instance_assignment -name SLEW_RATE 0 -to fpga_user_leds[1] -entity baseline_a55
+
+#set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_jtag_tdo -entity baseline_a55
+#set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tck -entity baseline_a55
+#set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tms -entity baseline_a55
+#set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tdi -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_STP -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_CLK -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DIR -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_NXT -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA0 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA0 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA1 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA1 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA2 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA2 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA3 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA3 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA4 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA4 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA5 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA5 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA6 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA6 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA7 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA7 -entity baseline_a55
+set_location_assignment PIN_D74 -to hps_usb1_CLK
+set_location_assignment PIN_B76 -to hps_usb1_DIR
+set_location_assignment PIN_H70 -to hps_usb1_NXT
+set_location_assignment PIN_K70 -to hps_usb1_DATA0
+set_location_assignment PIN_A76 -to hps_usb1_DATA1
+set_location_assignment PIN_B73 -to hps_usb1_DATA2
+set_location_assignment PIN_K60 -to hps_usb1_DATA3
+set_location_assignment PIN_A73 -to hps_usb1_DATA4
+set_location_assignment PIN_F62 -to hps_usb1_DATA5
+set_location_assignment PIN_B71 -to hps_usb1_DATA6
+set_location_assignment PIN_A71 -to hps_usb1_DATA7
+set_location_assignment PIN_B78 -to hps_usb1_STP
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_CLK -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DIR -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_NXT -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA0 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA1 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA2 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA3 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA4 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA5 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA6 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_DATA7 -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_usb1_STP -entity baseline_a55
+
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_uart0_TX -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_uart0_RX -entity baseline_a55
+set_location_assignment PIN_F60 -to hps_uart0_RX
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_uart0_RX -entity baseline_a55
+set_location_assignment PIN_A54 -to hps_uart0_TX
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_uart0_TX -entity baseline_a55
+
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io1 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io1 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io11 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io11 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio1_io3 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio1_io4 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_i2c0_SDA -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_i2c0_SCL -entity baseline_a55
+set_instance_assignment -name SLEW_RATE 0 -to hps_i2c0_SDA -entity baseline_a55
+set_instance_assignment -name SLEW_RATE 0 -to hps_i2c0_SCL -entity baseline_a55
+
+set_location_assignment PIN_K31 -to emif_hps_emif_mem_0_mem_ck_t
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ck_t -entity baseline_a55
+set_location_assignment PIN_K28 -to emif_hps_emif_mem_0_mem_ck_c
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ck_c -entity baseline_a55
+set_location_assignment PIN_B34 -to emif_hps_emif_mem_0_mem_cke[0]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_cke[0] -entity baseline_a55
+set_location_assignment PIN_A34 -to emif_hps_emif_mem_0_mem_cke[1]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_cke[1] -entity baseline_a55
+set_location_assignment PIN_K36 -to emif_hps_emif_mem_0_mem_reset_n
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_reset_n -entity baseline_a55
+set_location_assignment PIN_B32 -to emif_hps_emif_mem_0_mem_cs[0]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_cs[0] -entity baseline_a55
+set_location_assignment PIN_A29 -to emif_hps_emif_mem_0_mem_cs[1]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_cs[1] -entity baseline_a55
+set_location_assignment PIN_B42 -to emif_hps_emif_mem_0_mem_ca[0]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ca[0] -entity baseline_a55
+set_location_assignment PIN_A40 -to emif_hps_emif_mem_0_mem_ca[1]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ca[1] -entity baseline_a55
+set_location_assignment PIN_B44 -to emif_hps_emif_mem_0_mem_ca[2]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ca[2] -entity baseline_a55
+set_location_assignment PIN_A42 -to emif_hps_emif_mem_0_mem_ca[3]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ca[3] -entity baseline_a55
+set_location_assignment PIN_A37 -to emif_hps_emif_mem_0_mem_ca[4]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ca[4] -entity baseline_a55
+set_location_assignment PIN_B37 -to emif_hps_emif_mem_0_mem_ca[5]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_ca[5] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[0] -entity baseline_a55
+set_location_assignment PIN_V48 -to emif_hps_emif_mem_0_mem_dq[0]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[1] -entity baseline_a55
+set_location_assignment PIN_P48 -to emif_hps_emif_mem_0_mem_dq[1]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[2] -entity baseline_a55
+set_location_assignment PIN_V45 -to emif_hps_emif_mem_0_mem_dq[2]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[3] -entity baseline_a55
+set_location_assignment PIN_P41 -to emif_hps_emif_mem_0_mem_dq[3]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[4] -entity baseline_a55
+set_location_assignment PIN_V56 -to emif_hps_emif_mem_0_mem_dq[4]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[5] -entity baseline_a55
+set_location_assignment PIN_V58 -to emif_hps_emif_mem_0_mem_dq[5]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[6] -entity baseline_a55
+set_location_assignment PIN_V61 -to emif_hps_emif_mem_0_mem_dq[6]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[7] -entity baseline_a55
+set_location_assignment PIN_P61 -to emif_hps_emif_mem_0_mem_dq[7]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[8] -entity baseline_a55
+set_location_assignment PIN_H55 -to emif_hps_emif_mem_0_mem_dq[8]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[9] -entity baseline_a55
+set_location_assignment PIN_K55 -to emif_hps_emif_mem_0_mem_dq[9]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[10] -entity baseline_a55
+set_location_assignment PIN_F43 -to emif_hps_emif_mem_0_mem_dq[10]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[11] -entity baseline_a55
+set_location_assignment PIN_D43 -to emif_hps_emif_mem_0_mem_dq[11]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[12] -entity baseline_a55
+set_location_assignment PIN_K52 -to emif_hps_emif_mem_0_mem_dq[12]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[13] -entity baseline_a55
+set_location_assignment PIN_F46 -to emif_hps_emif_mem_0_mem_dq[13]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[14] -entity baseline_a55
+set_location_assignment PIN_H46 -to emif_hps_emif_mem_0_mem_dq[14]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[15] -entity baseline_a55
+set_location_assignment PIN_F55 -to emif_hps_emif_mem_0_mem_dq[15]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[16] -entity baseline_a55
+set_location_assignment PIN_A16 -to emif_hps_emif_mem_0_mem_dq[16]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[17] -entity baseline_a55
+set_location_assignment PIN_B18 -to emif_hps_emif_mem_0_mem_dq[17]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[18] -entity baseline_a55
+set_location_assignment PIN_A23 -to emif_hps_emif_mem_0_mem_dq[18]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[19] -entity baseline_a55
+set_location_assignment PIN_B23 -to emif_hps_emif_mem_0_mem_dq[19]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[20] -entity baseline_a55
+set_location_assignment PIN_B25 -to emif_hps_emif_mem_0_mem_dq[20]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[21] -entity baseline_a55
+set_location_assignment PIN_A25 -to emif_hps_emif_mem_0_mem_dq[21]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[22] -entity baseline_a55
+set_location_assignment PIN_B8 -to emif_hps_emif_mem_0_mem_dq[22]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[23] -entity baseline_a55
+set_location_assignment PIN_B4 -to emif_hps_emif_mem_0_mem_dq[23]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[24] -entity baseline_a55
+set_location_assignment PIN_N1 -to emif_hps_emif_mem_0_mem_dq[24]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[25] -entity baseline_a55
+set_location_assignment PIN_T2 -to emif_hps_emif_mem_0_mem_dq[25]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[26] -entity baseline_a55
+set_location_assignment PIN_W2 -to emif_hps_emif_mem_0_mem_dq[26]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[27] -entity baseline_a55
+set_location_assignment PIN_W1 -to emif_hps_emif_mem_0_mem_dq[27]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[28] -entity baseline_a55
+set_location_assignment PIN_C2 -to emif_hps_emif_mem_0_mem_dq[28]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[29] -entity baseline_a55
+set_location_assignment PIN_E2 -to emif_hps_emif_mem_0_mem_dq[29]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[30] -entity baseline_a55
+set_location_assignment PIN_G2 -to emif_hps_emif_mem_0_mem_dq[30]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dq[31] -entity baseline_a55
+set_location_assignment PIN_G1 -to emif_hps_emif_mem_0_mem_dq[31]
+set_location_assignment PIN_V50 -to emif_hps_emif_mem_0_mem_dmi[0]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dmi[0] -entity baseline_a55
+set_location_assignment PIN_K46 -to emif_hps_emif_mem_0_mem_dmi[1]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dmi[1] -entity baseline_a55
+set_location_assignment PIN_A12 -to emif_hps_emif_mem_0_mem_dmi[2]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dmi[2] -entity baseline_a55
+set_location_assignment PIN_M1 -to emif_hps_emif_mem_0_mem_dmi[3]
+set_instance_assignment -name IO_STANDARD "1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dmi[3] -entity baseline_a55
+set_location_assignment PIN_P56 -to emif_hps_emif_mem_0_mem_dqs_t[0]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_t[0] -entity baseline_a55
+set_location_assignment PIN_F52 -to emif_hps_emif_mem_0_mem_dqs_t[1]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_t[1] -entity baseline_a55
+set_location_assignment PIN_B20 -to emif_hps_emif_mem_0_mem_dqs_t[2]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_t[2] -entity baseline_a55
+set_location_assignment PIN_J2 -to emif_hps_emif_mem_0_mem_dqs_t[3]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_t[3] -entity baseline_a55
+set_location_assignment PIN_P53 -to emif_hps_emif_mem_0_mem_dqs_c[0]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_c[0] -entity baseline_a55
+set_location_assignment PIN_D52 -to emif_hps_emif_mem_0_mem_dqs_c[1]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_c[1] -entity baseline_a55
+set_location_assignment PIN_A18 -to emif_hps_emif_mem_0_mem_dqs_c[2]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_c[2] -entity baseline_a55
+set_location_assignment PIN_J1 -to emif_hps_emif_mem_0_mem_dqs_c[3]
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to emif_hps_emif_mem_0_mem_dqs_c[3] -entity baseline_a55
+set_location_assignment PIN_K38 -to emif_hps_emif_oct_0_oct_rzqin
+set_instance_assignment -name IO_STANDARD "1.1 V" -to emif_hps_emif_oct_0_oct_rzqin -entity baseline_a55
+set_location_assignment PIN_A26 -to emif_hps_emif_ref_clk_0_clk
+set_instance_assignment -name IO_STANDARD "1.1V TRUE DIFFERENTIAL SIGNALING" -to emif_hps_emif_ref_clk_0_clk -entity baseline_a55
+set_location_assignment PIN_B29 -to "emif_hps_emif_ref_clk_0_clk(n)"
+set_instance_assignment -name IO_STANDARD "1.1V TRUE DIFFERENTIAL SIGNALING" -to "emif_hps_emif_ref_clk_0_clk(n)" -entity baseline_a55
+
+set_location_assignment PIN_A51 -to hps_sdmmc_CCLK
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_sdmmc_CCLK -entity baseline_a55
+set_location_assignment PIN_K62 -to hps_sdmmc_CMD
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_sdmmc_CMD -entity baseline_a55
+set_location_assignment PIN_B68 -to hps_sdmmc_D0
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_sdmmc_D0 -entity baseline_a55
+set_location_assignment PIN_A63 -to hps_sdmmc_D1
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_sdmmc_D1 -entity baseline_a55
+set_location_assignment PIN_F70 -to hps_sdmmc_D2
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_sdmmc_D2 -entity baseline_a55
+set_location_assignment PIN_B65 -to hps_sdmmc_D3
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_sdmmc_D3 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to hps_sdmmc_D0 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to hps_sdmmc_CMD -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to hps_sdmmc_CCLK -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to hps_sdmmc_D1 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to hps_sdmmc_D2 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to hps_sdmmc_D3 -entity baseline_a55
+set_location_assignment PIN_BN60 -to DC_SCM_STBY_RDY
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_STBY_RDY -entity baseline_a55
+set_location_assignment PIN_BR60 -to DC_SCM_STBY_RST
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_STBY_RST -entity baseline_a55
+set_location_assignment PIN_BU59 -to DC_SCM_STBY_EN
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_STBY_EN -entity baseline_a55
+set_location_assignment PIN_BF78 -to DC_SCM_INTRUSION
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_INTRUSION -entity baseline_a55
+set_location_assignment PIN_BF74 -to PECI_ALERT
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to PECI_ALERT -entity baseline_a55
+set_location_assignment PIN_BL78 -to PCIE_PWR_EN
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to PCIE_PWR_EN -entity baseline_a55
+set_location_assignment PIN_BM80 -to PCIE_DET_WAKE
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to PCIE_DET_WAKE -entity baseline_a55
+set_location_assignment PIN_BP81 -to PCIE_CLKREQ_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to PCIE_CLKREQ_N -entity baseline_a55
+set_location_assignment PIN_BP80 -to PCIE_RST_B
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to PCIE_RST_B -entity baseline_a55
+set_location_assignment PIN_BU4 -to GBE_TX_CTL
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_TX_CTL -entity baseline_a55
+set_location_assignment PIN_BU8 -to GBE_RX_CTL
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_RX_CTL -entity baseline_a55
+set_location_assignment PIN_BU18 -to GBE_RXD0
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_RXD0 -entity baseline_a55
+set_location_assignment PIN_BV20 -to GBE_RXD1
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_RXD1 -entity baseline_a55
+set_location_assignment PIN_BU23 -to GBE_TXD1
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_TXD1 -entity baseline_a55
+set_location_assignment PIN_BP2 -to GBE_MDC
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_MDC -entity baseline_a55
+set_location_assignment PIN_BU2 -to GBE_TX_CLK
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_TX_CLK -entity baseline_a55
+set_location_assignment PIN_BV8 -to GBE_RX_CLK
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_RX_CLK -entity baseline_a55
+set_location_assignment PIN_BV12 -to GBE_RXD3
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_RXD3 -entity baseline_a55
+set_location_assignment PIN_BV16 -to GBE_TXD2
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_TXD2 -entity baseline_a55
+set_location_assignment PIN_BU12 -to GBE_RXD2
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_RXD2 -entity baseline_a55
+set_location_assignment PIN_BV18 -to GBE_TXD3
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_TXD3 -entity baseline_a55
+set_location_assignment PIN_BU20 -to GBE_TXD0
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_TXD0 -entity baseline_a55
+set_location_assignment PIN_BN24 -to GBE_MDIO
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to GBE_MDIO -entity baseline_a55
+set_location_assignment PIN_BG81 -to DC_SCM_I2C0_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C0_SCL -entity baseline_a55
+set_location_assignment PIN_BD81 -to DC_SCM_I2C0_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C0_SDA -entity baseline_a55
+set_location_assignment PIN_BG80 -to DC_SCM_I2C1_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C1_SCL -entity baseline_a55
+set_location_assignment PIN_BK80 -to DC_SCM_I2C1_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C1_SDA -entity baseline_a55
+set_location_assignment PIN_BK81 -to DC_SCM_I2C2_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C2_SCL -entity baseline_a55
+set_location_assignment PIN_BH74 -to DC_SCM_I2C2_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C2_SDA -entity baseline_a55
+set_location_assignment PIN_BR78 -to DC_SCM_I2C3_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C3_SCL -entity baseline_a55
+set_location_assignment PIN_BN78 -to DC_SCM_I2C3_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C3_SDA -entity baseline_a55
+set_location_assignment PIN_BR74 -to DC_SCM_I2C4_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C4_SCL -entity baseline_a55
+set_location_assignment PIN_BN74 -to DC_SCM_I2C4_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C4_SDA -entity baseline_a55
+set_location_assignment PIN_BJ69 -to DC_SCM_I2C5_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C5_SCL -entity baseline_a55
+set_location_assignment PIN_BE69 -to DC_SCM_I2C5_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C5_SDA -entity baseline_a55
+set_location_assignment PIN_BU57 -to DC_SCM_I2C6_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C6_SCL -entity baseline_a55
+set_location_assignment PIN_BN62 -to DC_SCM_I2C6_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C6_SDA -entity baseline_a55
+set_location_assignment PIN_BU65 -to DC_SCM_I2C7_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C7_SCL -entity baseline_a55
+set_location_assignment PIN_BN67 -to DC_SCM_I2C7_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C7_SDA -entity baseline_a55
+set_location_assignment PIN_BR67 -to DC_SCM_I2C8_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C8_SCL -entity baseline_a55
+set_location_assignment PIN_BN70 -to DC_SCM_I2C8_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C8_SDA -entity baseline_a55
+set_location_assignment PIN_BV76 -to DC_SCM_I2C9_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C9_SCL -entity baseline_a55
+set_location_assignment PIN_BU73 -to DC_SCM_I2C9_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C9_SDA -entity baseline_a55
+set_location_assignment PIN_P19 -to DC_SCM_I2C_I3C12_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C12_SCL -entity baseline_a55
+set_location_assignment PIN_Y22 -to DC_SCM_I2C_I3C12_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C12_SDA -entity baseline_a55
+set_location_assignment PIN_V19 -to DC_SCM_I2C_I3C13_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C13_SCL -entity baseline_a55
+set_location_assignment PIN_AC22 -to DC_SCM_I2C_I3C13_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C13_SDA -entity baseline_a55
+set_location_assignment PIN_AB14 -to DC_SCM_I2C_I3C14_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C14_SCL -entity baseline_a55
+set_location_assignment PIN_AF22 -to DC_SCM_I2C_I3C14_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C14_SDA -entity baseline_a55
+set_location_assignment PIN_AF19 -to DC_SCM_I2C_I3C15_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C15_SCL -entity baseline_a55
+set_location_assignment PIN_AC19 -to DC_SCM_I2C_I3C15_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C15_SDA -entity baseline_a55
+set_location_assignment PIN_AE14 -to DC_SCM_I2C_I3C16_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C16_SCL -entity baseline_a55
+set_location_assignment PIN_AB7 -to DC_SCM_I2C_I3C16_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C16_SDA -entity baseline_a55
+set_location_assignment PIN_AE5 -to DC_SCM_I2C_I3C17_SCL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C17_SCL -entity baseline_a55
+set_location_assignment PIN_AE7 -to DC_SCM_I2C_I3C17_SDA
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DC_SCM_I2C_I3C17_SDA -entity baseline_a55
+set_location_assignment PIN_BH4 -to I2C_I3C18_SCL
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to I2C_I3C18_SCL -entity baseline_a55
+set_location_assignment PIN_BF4 -to I2C_I3C18_SDA
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to I2C_I3C18_SDA -entity baseline_a55
+set_location_assignment PIN_BC9 -to I2C_I3C19_SCL
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to I2C_I3C19_SCL -entity baseline_a55
+set_location_assignment PIN_BC13 -to I2C_I3C19_SDA
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to I2C_I3C19_SDA -entity baseline_a55
+set_location_assignment PIN_BV25 -to DC_SCM_ESPI_IO0
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_IO0 -entity baseline_a55
+set_location_assignment PIN_BJ19 -to DC_SCM_ESPI_IO1
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_IO1 -entity baseline_a55
+set_location_assignment PIN_BN15 -to DC_SCM_ESPI_IO2
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_IO2 -entity baseline_a55
+set_location_assignment PIN_BR21 -to DC_SCM_ESPI_IO3
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_IO3 -entity baseline_a55
+set_location_assignment PIN_BH15 -to DC_SCM_ESPI_SCK
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_SCK -entity baseline_a55
+set_location_assignment PIN_BU25 -to DC_SCM_ESPI_RESET_N
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_RESET_N -entity baseline_a55
+set_location_assignment PIN_BL15 -to DC_SCM_ESPI_ALERT0_N
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_ALERT0_N -entity baseline_a55
+set_location_assignment PIN_BN21 -to DC_SCM_ESPI_CS0_N
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_ESPI_CS0_N -entity baseline_a55
+set_location_assignment PIN_BK1 -to DC_SCM_SPI_SCMCNTRL_SCK
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_SPI_SCMCNTRL_SCK -entity baseline_a55
+set_location_assignment PIN_BG1 -to DC_SCM_SPI_SCMCNTRL_CS0_N
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_SPI_SCMCNTRL_CS0_N -entity baseline_a55
+set_location_assignment PIN_BK2 -to DC_SCM_SPI_SCMCNTRL_CS1_N
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_SPI_SCMCNTRL_CS1_N -entity baseline_a55
+set_location_assignment PIN_BM1 -to DC_SCM_SPI_SCMCNTRL_DO
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_SPI_SCMCNTRL_DO -entity baseline_a55
+set_location_assignment PIN_BP1 -to DC_SCM_SPI_SCMCNTRL_DI
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_SPI_SCMCNTRL_DI -entity baseline_a55
+set_location_assignment PIN_BN4 -to DC_SCM_NC_SI_TX_EN
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_TX_EN -entity baseline_a55
+set_location_assignment PIN_BF11 -to DC_SCM_NC_SI_REF_CLK
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_REF_CLK -entity baseline_a55
+set_location_assignment PIN_BL4 -to DC_SCM_NC_SI_CRS_DV
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_CRS_DV -entity baseline_a55
+set_location_assignment PIN_BF15 -to DC_SCM_NC_SI_TXD0
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_TXD0 -entity baseline_a55
+set_location_assignment PIN_BH11 -to DC_SCM_NC_SI_TXD1
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_TXD1 -entity baseline_a55
+set_location_assignment PIN_BN11 -to DC_SCM_NC_SI_RXD0
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_RXD0 -entity baseline_a55
+set_location_assignment PIN_BR11 -to DC_SCM_NC_SI_RXD1
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to DC_SCM_NC_SI_RXD1 -entity baseline_a55
+set_location_assignment PIN_BV59 -to SOFT_USB_D_P
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to SOFT_USB_D_P -entity baseline_a55
+set_location_assignment PIN_BU61 -to SOFT_USB_D_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to SOFT_USB_D_N -entity baseline_a55
+set_location_assignment PIN_BV73 -to DP_AUX_DRV_OE
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DP_AUX_DRV_OE -entity baseline_a55
+set_location_assignment PIN_BU71 -to DP_AUX_DRV_OUT
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DP_AUX_DRV_OUT -entity baseline_a55
+set_location_assignment PIN_BV71 -to DP_AUX_DRV_IN
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DP_AUX_DRV_IN -entity baseline_a55
+set_location_assignment PIN_BV65 -to DP_CONFIG1
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DP_CONFIG1 -entity baseline_a55
+set_location_assignment PIN_BU68 -to DP_HPD
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DP_HPD -entity baseline_a55
+set_location_assignment PIN_F4 -to QSPI_ISO_SW
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to QSPI_ISO_SW -entity baseline_a55
+set_location_assignment PIN_AM19 -to RESET_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to RESET_N -entity baseline_a55
+set_location_assignment PIN_R10 -to DEBUG1_BTN_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DEBUG1_BTN_N -entity baseline_a55
+set_location_assignment PIN_K4 -to DEBUG2_BTN_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DEBUG2_BTN_N -entity baseline_a55
+set_location_assignment PIN_U14 -to DEBUG_LED_1_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DEBUG_LED_1_N -entity baseline_a55
+set_location_assignment PIN_R14 -to DEBUG_LED_2_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to DEBUG_LED_2_N -entity baseline_a55
+set_location_assignment PIN_AA2 -to LED0
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to LED0 -entity baseline_a55
+set_location_assignment PIN_D4 -to LED1
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to LED1 -entity baseline_a55
+set_location_assignment PIN_U7 -to LED2
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to LED2 -entity baseline_a55
+set_location_assignment PIN_AA1 -to JTAG_TCK
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to JTAG_TCK -entity baseline_a55
+set_location_assignment PIN_AD2 -to JTAG_TDI
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to JTAG_TDI -entity baseline_a55
+set_location_assignment PIN_AH2 -to JTAG_TDO
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to JTAG_TDO -entity baseline_a55
+set_location_assignment PIN_AL2 -to JTAG_TMS
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to JTAG_TMS -entity baseline_a55
+set_location_assignment PIN_AL1 -to JTAG_TRST
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to JTAG_TRST -entity baseline_a55
+set_location_assignment PIN_R7 -to TPM_MUX_SEL
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to TPM_MUX_SEL -entity baseline_a55
+set_location_assignment PIN_BT2 -to UART_1V8_RX
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to UART_1V8_RX -entity baseline_a55
+set_location_assignment PIN_BM2 -to UART_1V8_TX
+set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to UART_1V8_TX -entity baseline_a55
+set_location_assignment PIN_B59 -to hps_i2c0_SDA
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_i2c0_SDA -entity baseline_a55
+set_location_assignment PIN_A59 -to hps_i2c0_SCL
+set_instance_assignment -name IO_STANDARD "1.8 V" -to hps_i2c0_SCL -entity baseline_a55
+set_location_assignment PIN_F15 -to LTPI_TX_DATA
+set_location_assignment PIN_H15 -to LTPI_TX_DATA_N
+set_location_assignment PIN_K21 -to LTPI_RX_CLK
+set_location_assignment PIN_K24 -to LTPI_RX_CLK_N
+set_location_assignment PIN_V41 -to LTPI_RX_DATA
+set_location_assignment PIN_P39 -to LTPI_RX_DATA_N
+set_location_assignment PIN_V35 -to LTPI_TX_CLK
+set_location_assignment PIN_P35 -to LTPI_TX_CLK_N
+set_instance_assignment -name IO_STANDARD "1.1V TRUE DIFFERENTIAL SIGNALING" -to LTPI_RX_CLK -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1V TRUE DIFFERENTIAL SIGNALING" -to LTPI_RX_CLK_N -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1V TRUE DIFFERENTIAL SIGNALING" -to LTPI_RX_DATA -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1V TRUE DIFFERENTIAL SIGNALING" -to LTPI_RX_DATA_N -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to LTPI_TX_CLK -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to LTPI_TX_CLK_N -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to LTPI_TX_DATA -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "DIFFERENTIAL 1.1-V LVSTL" -to LTPI_TX_DATA_N -entity baseline_a55
+# LTPI I2C channels on spare pads, internal pull-up only
+set_location_assignment PIN_K15 -to LTPI_I2C_SCL[0]
+set_location_assignment PIN_K11 -to LTPI_I2C_SDA[0]
+set_location_assignment PIN_D21 -to LTPI_I2C_SCL[1]
+set_location_assignment PIN_F21 -to LTPI_I2C_SDA[1]
+set_location_assignment PIN_D11 -to LTPI_I2C_SCL[2]
+set_location_assignment PIN_F11 -to LTPI_I2C_SDA[2]
+set_location_assignment PIN_P27 -to LTPI_I2C_SCL[3]
+set_location_assignment PIN_P25 -to LTPI_I2C_SDA[3]
+set_location_assignment PIN_V30 -to LTPI_I2C_SCL[4]
+set_location_assignment PIN_V27 -to LTPI_I2C_SDA[4]
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SCL[0] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SCL[1] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SCL[2] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SCL[3] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SCL[4] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SDA[0] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SDA[1] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SDA[2] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SDA[3] -entity baseline_a55
+set_instance_assignment -name IO_STANDARD "1.1-V" -to LTPI_I2C_SDA[4] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SCL[0] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SCL[1] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SCL[2] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SCL[3] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SCL[4] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SDA[0] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SDA[1] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SDA[2] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SDA[3] -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to LTPI_I2C_SDA[4] -entity baseline_a55
+
+# PCIe location assignments
+#set_location_assignment PIN_AM81 -to PCIE_HPMROOT_RX0
+#set_location_assignment PIN_AM79 -to "PCIE_HPMROOT_RX0(n)"
+#set_location_assignment PIN_AP75 -to PCIE_HPMROOT_TX0
+#set_location_assignment PIN_AP72 -to "PCIE_HPMROOT_TX0(n)"
+#set_location_assignment PIN_AR69 -to PCIE_REFCLK0
+#set_location_assignment PIN_AR66 -to "PCIE_REFCLK0(n)"
+#set_location_assignment PIN_BB1 -to PCIE_SCMROOT_RX0
+#set_location_assignment PIN_BB3 -to "PCIE_SCMROOT_RX0(n)"
+#set_location_assignment PIN_BA9 -to PCIE_SCMROOT_TX0
+#set_location_assignment PIN_BA13 -to "PCIE_SCMROOT_TX0(n)"
+#set_location_assignment PIN_AV19 -to PCIE_REFCLK1
+#set_location_assignment PIN_AV17 -to "PCIE_REFCLK1(n)"
+
+
+# Variant IP source files
+set_global_assignment -name IP_FILE ip/hps_subsys/hps_subsys_intel_gmii_to_rgmii_converter_0.ip
+set_global_assignment -name IP_FILE ip/hps_subsys/gmii_rgmii_conv_iopll.ip
+set_global_assignment -name IP_FILE ip/hps_subsys/agilex_hps.ip
+set_global_assignment -name IP_FILE ip/hps_subsys/emif_io96b_hps.ip
+set_global_assignment -name QSYS_FILE hps_subsys.qsys
+
+set_global_assignment -name IP_FILE ip/fabric_subsys/sysid.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/button_pio.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/led_pio.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/peripherals_mm_bridge.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/ocm.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/system_reset.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/system_clock.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/lwh2f_axi_bridge.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/f2sdram_adapter.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/h2f_axi_bridge.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/a5e_ltpi_0.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/input_pio.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/output_pio.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/fabric_subsys_mm_bridge_0.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/address_span_extender_0.ip
+set_global_assignment -name QSYS_FILE fabric_subsys.qsys
+
+set_global_assignment -name IP_FILE ip/shell_subsys/clks_and_rsts.ip
+set_global_assignment -name IP_FILE ip/shell_subsys/sys_pll.ip
+set_global_assignment -name IP_FILE ip/shell_subsys/user_rst_clkgate.ip
+set_global_assignment -name QSYS_FILE shell_subsys.qsys
+
+set_global_assignment -name IP_FILE ip/baseline_top/sys_clock.ip
+set_global_assignment -name IP_FILE ip/baseline_top/sys_reset.ip
+set_global_assignment -name QSYS_FILE baseline_top.qsys
+
+set_global_assignment -name IP_FILE ip/niosv_subsys/f2sdram_address_span_extender.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/jtag_avalon_master.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/jtag_uart.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/niosv_clock.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/niosv_m.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/niosv_onchip_memory.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/niosv_pio_in.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/niosv_pio_out.ip
+set_global_assignment -name IP_FILE ip/niosv_subsys/niosv_reset.ip
+set_global_assignment -name QSYS_FILE niosv_subsys.qsys
+
+
+
+# Variant RTL source files
+set_global_assignment -name SYSTEMVERILOG_FILE baseline_a55.sv
+set_global_assignment -name SYSTEMVERILOG_FILE src/debounce.sv
+set_global_assignment -name SYSTEMVERILOG_FILE src/clocks_and_resets.sv
+set_global_assignment -name VERILOG_FILE src/avenue_city_ltpi_gpio_control.v
+
+
+# SDC files
+set_global_assignment -name SDC_FILE baseline_a55.sdc
+set_global_assignment -name SDC_FILE jtag.sdc
+
+# Design Assistant files
+set_global_assignment -name DESIGN_ASSISTANT_WAIVER_FILE baseline_a55.dawf
+
+set_global_assignment -name PWRMGT_VOLTAGE_OUTPUT_FORMAT "LINEAR FORMAT"
+set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"
+set_instance_assignment -name PARTITION_COLOUR 4291035025 -to baseline_a55 -entity baseline_a55
+set_instance_assignment -name PARTITION_COLOUR 4294925923 -to auto_fab_0 -entity baseline_a55
+
+
+set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"
+set_global_assignment -name POWER_APPLY_THERMAL_MARGIN ADDITIONAL
+
+set_global_assignment -name IP_FILE ip/fabric_subsys/fabric_subsys_espi_target_0.ip
+set_global_assignment -name IP_FILE ip/fabric_subsys/fabric_subsys_peripheral_mem_0.ip
+set_global_assignment -name VDS_FILE src/vds/target_sys/target_sys.vds -tag "vds::target_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/target_sys/ip/target_sys_clock_bridge_0.ip -tag "vds::target_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/target_sys/ip/target_sys_reset_bridge_0.ip -tag "vds::target_sys"
+set_global_assignment -name VDS_FILE src/vds/host_io_sys/host_io_sys.vds -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_a_16550_uart_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_a_16550_uart_1.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_clock_bridge_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_host_io_adapter_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_irq_mapper_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_kcs_mailbox_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_lpc_snoop_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_reset_bridge_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_sio_config_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name VDS_IP_FILE src/vds/host_io_sys/ip/host_io_sys_sio_mailbox_0.ip -tag "vds::host_io_sys"
+set_global_assignment -name IP_FILE ip/fabric_subsys/fabric_subsys_vw_gpio_1.ip
+
+set_global_assignment -name IP_FILE ip/ddr_gpio.ip
+# Define a custom STA reporting script but still run the default analysis first
+set_global_assignment -name TIMING_ANALYZER_REPORT_SCRIPT tsn_rgmii_hvio_sta_report.tcl
+set_global_assignment -name TIMING_ANALYZER_REPORT_SCRIPT_INCLUDE_DEFAULT_ANALYSIS ON
+
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to GBE_RX_CLK -entity baseline_a55
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to GBE_RX_CTL -entity baseline_a55
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to GBE_RXD0 -entity baseline_a55
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to GBE_RXD1 -entity baseline_a55
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to GBE_RXD2 -entity baseline_a55
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to GBE_RXD3 -entity baseline_a55
+
+# TX: data/control must lead the forwarded clock by ~0.44 ns (rgmii::report ADJUST d = +0.24..+0.63 ns,
+# centre ~0.44 ns). Clock chain is minimised (0) and data/control carry 6 taps (~0.06 ns/tap).
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 0 -to GBE_TX_CLK -entity baseline_a55
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 6 -to GBE_TX_CTL -entity baseline_a55
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 6 -to GBE_TXD0 -entity baseline_a55
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 6 -to GBE_TXD1 -entity baseline_a55
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 6 -to GBE_TXD2 -entity baseline_a55
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 6 -to GBE_TXD3 -entity baseline_a55
+
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to GBE_TX_CLK -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to GBE_TXD0 -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to GBE_TXD1 -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to GBE_TXD2 -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to GBE_TXD3 -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to GBE_TX_CTL -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to emac1_mdc -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 30 OHM WITHOUT CALIBRATION" -to emac1_mdio -entity baseline_a55
+set_instance_assignment -name INPUT_TERMINATION OFF -to emac1_mdio -entity baseline_a55
+
+# Keep only the RGMII_I destination off the global network. The core flops
+# still get promoted, so the pin has to feed RGMII_I.clk_in through the SS
+# clock branch and the core through the clock_to_core lane at the same time.
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from GBE_RX_CLK -to u_baseline_top|u_shell_subsys|u_hps_subsys|intel_gmii_to_rgmii_converter_0|intel_gmii_to_rgmii_converter_0|rgmii_in1|core|i_loop[0].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity baseline_a55
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from GBE_RX_CLK -to u_baseline_top|u_shell_subsys|u_hps_subsys|intel_gmii_to_rgmii_converter_0|intel_gmii_to_rgmii_converter_0|rgmii_in4|core|i_loop[0].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity baseline_a55
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from GBE_RX_CLK -to u_baseline_top|u_shell_subsys|u_hps_subsys|intel_gmii_to_rgmii_converter_0|intel_gmii_to_rgmii_converter_0|rgmii_in4|core|i_loop[1].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity baseline_a55
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from GBE_RX_CLK -to u_baseline_top|u_shell_subsys|u_hps_subsys|intel_gmii_to_rgmii_converter_0|intel_gmii_to_rgmii_converter_0|rgmii_in4|core|i_loop[2].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity baseline_a55
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from GBE_RX_CLK -to u_baseline_top|u_shell_subsys|u_hps_subsys|intel_gmii_to_rgmii_converter_0|intel_gmii_to_rgmii_converter_0|rgmii_in4|core|i_loop[3].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity baseline_a55
+
+set_global_assignment -name BOARD default

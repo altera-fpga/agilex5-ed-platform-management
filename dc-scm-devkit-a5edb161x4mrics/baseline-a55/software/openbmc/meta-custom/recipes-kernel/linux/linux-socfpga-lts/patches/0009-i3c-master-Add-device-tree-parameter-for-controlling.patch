@@ -1,0 +1,49 @@
+From edbe5f976c374b51183b252463e983573c0a6733 Mon Sep 17 00:00:00 2001
+From: Michael Williamson <michael.williamson@criticallink.com>
+Date: Thu, 20 Jun 2024 13:05:17 -0400
+Subject: [PATCH 09/24] i3c: master: Add device tree parameter for controlling
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ SDA hold time
+
+---
+ drivers/i3c/master.c       | 3 +++
+ include/linux/i3c/master.h | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/drivers/i3c/master.c b/drivers/i3c/master.c
+index 75fe87d722cc..6a5b03b03e2e 100644
+--- a/drivers/i3c/master.c
++++ b/drivers/i3c/master.c
+@@ -2405,6 +2405,9 @@ static int of_populate_i3c_bus(struct i3c_master_controller *master)
+ 	if (!of_property_read_u32(i3cbus_np, "i3c-scl-hz", &val))
+ 		master->bus.scl_rate.i3c = val;
+ 
++	if (!of_property_read_u32(i3cbus_np, "sda-hold-time-ns", &val))
++		master->bus.sda_hold_time = val;
++
+ 	return 0;
+ }
+ 
+diff --git a/include/linux/i3c/master.h b/include/linux/i3c/master.h
+index f256216599fc..7ae57fd8f81e 100644
+--- a/include/linux/i3c/master.h
++++ b/include/linux/i3c/master.h
+@@ -340,6 +340,7 @@ enum i3c_addr_slot_status {
+  *		  transfers
+  * @scl_rate.i2c: maximum rate for the clock signal when doing I2C transfers
+  * @scl_rate: SCL signal rate for I3C and I2C mode
++ * @sda_hold_time: SDA signal hold time for I3C and I2C mode
+  * @devs.i3c: contains a list of I3C device descriptors representing I3C
+  *	      devices connected on the bus and successfully attached to the
+  *	      I3C master
+@@ -372,6 +373,7 @@ struct i3c_bus {
+ 		unsigned long i3c;
+ 		unsigned long i2c;
+ 	} scl_rate;
++	unsigned long sda_hold_time;
+ 	struct {
+ 		struct list_head i3c;
+ 		struct list_head i2c;
+-- 
+2.43.7
+

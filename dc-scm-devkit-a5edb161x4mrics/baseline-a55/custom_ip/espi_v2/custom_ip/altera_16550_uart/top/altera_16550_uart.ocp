@@ -1,0 +1,22 @@
+
+/*  
+ *  OpenCore Plus specification file for 16550 Uart core
+ */
+
+// Timeout specification
+timeout = 1 hour;     // This is the hard device timeout-- required
+soft_timeout = 0;   // This is the optional soft timeout multiplier (0=INF)
+
+// OpenCore spec file authentication
+entity = altera_16550_uart;
+core_name = 'Altera 16550 Compatible UART'; // This specifies target entity-- required
+
+//hostid = nic:hostid_abc;  // This is optional target user
+//hostid = disk:hostid_def; // This is optional target user
+
+// Vendor specific messages
+message = 'The reset input will be asserted when the evaluation time expires';
+
+// Port values to wedge when timeout occurs
+input rst_n = 0;
+

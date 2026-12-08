@@ -1,0 +1,36 @@
+From 9140df083c25bd19de0f9b7134e783b696b8b950 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Fri, 7 Aug 2026 17:29:32 -0400
+Subject: [PATCH 11/13] reset: socfpga: Only bind sysreset when that driver is
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+ built
+
+---
+ drivers/reset/reset-socfpga.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/drivers/reset/reset-socfpga.c b/drivers/reset/reset-socfpga.c
+index 559fe869acc..eae8fd75f9c 100644
+--- a/drivers/reset/reset-socfpga.c
++++ b/drivers/reset/reset-socfpga.c
+@@ -146,6 +146,17 @@ static int socfpga_reset_bind(struct udevice *dev)
+ 	int ret;
+ 	struct udevice *sys_child;
+ 
++	/*
++	 * Both socfpga sysreset drivers register under the name used below, so
++	 * where neither is built there is nothing to bind. Agilex 5 resets
++	 * through PSCI and selects SYSRESET_PSCI instead, and attempting the
++	 * bind there only produces a "Cannot find driver" warning from the DM
++	 * core before this function ignores the error.
++	 */
++	if (!IS_ENABLED(CONFIG_SYSRESET_SOCFPGA) &&
++	    !IS_ENABLED(CONFIG_SYSRESET_SOCFPGA_SOC64))
++		return 0;
++
+ 	/*
+ 	 * The sysreset driver does not have a device node, so bind it here.
+ 	 * Bind it to the node, too, so that it can get its base address.
+-- 
+2.43.7
+

@@ -1,0 +1,38 @@
+Upstream-Status: Inappropriate [board-specific SD provisioning command]
+--- a/include/configs/socfpga_mity_a5e.h
++++ b/include/configs/socfpga_mity_a5e.h
+@@ -36,6 +36,33 @@
+ 	"scriptaddr=0x81000000\0" \
+ 	"scriptfile=boot.scr\0" \
+ 	"mmcroot=/dev/mmcblk0p2\0" \
+-	"socfpga_legacy_reset_compat=1\0"
++	"socfpga_legacy_reset_compat=1\0" \
++	"provision_sd=" \
++		"if ping ${serverip}; then " \
++		    "mmc dev 0; " \
++			"mmc rescan; " \
++			"mmcinfo; " \
++			"setenv blkoff 0x0; " \
++			"setenv go 1; " \
++			"for f in xaa xab xac xad; do " \
++				"if itest ${go} == 1; then " \
++					"if tftp ${loadaddr} ${f}; then " \
++						"setexpr blkcnt ${filesize} + 0x1ff; " \
++						"setexpr blkcnt ${blkcnt} / 0x200; " \
++						"if mmc write ${loadaddr} ${blkoff} ${blkcnt}; then " \
++							"setexpr blkoff ${blkoff} + ${blkcnt}; " \
++						"else " \
++							"setenv go 0; " \
++							"echo MMC write failed for ${f}; " \
++						"fi; " \
++					"else " \
++						"setenv go 0; " \
++						"echo TFTP failed for ${f}; " \
++					"fi; " \
++				"fi; " \
++			"done; " \
++		"else " \
++			"echo ${serverip} is not alive; " \
++		"fi\0"
+ 
+ #endif	/* __CONFIG_SOCFPGA_MITY_A5E_H__ */

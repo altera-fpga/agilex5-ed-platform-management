@@ -1,0 +1,114 @@
+From 0cfac53c19c083daa0d86f641c42a9f89c434923 Mon Sep 17 00:00:00 2001
+From: Michael Fiorenza <mfiorenza@criticallink.com>
+Date: Tue, 4 Aug 2026 16:44:17 -0400
+Subject: [PATCH 22/24] arm64: dts: intel: mity_a5e: Add DMA example overlay
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+---
+ arch/arm64/boot/dts/intel/Makefile            |  9 +++
+ ...a_agilex5_mity_a5e_devkit_dma_example.dtso | 66 +++++++++++++++++++
+ 2 files changed, 75 insertions(+)
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_dma_example.dtso
+
+diff --git a/arch/arm64/boot/dts/intel/Makefile b/arch/arm64/boot/dts/intel/Makefile
+index 5628bc820caf..b047d8e7f625 100644
+--- a/arch/arm64/boot/dts/intel/Makefile
++++ b/arch/arm64/boot/dts/intel/Makefile
+@@ -12,6 +12,7 @@ dtb-$(CONFIG_ARCH_INTEL_SOCFPGA) += socfpga_agilex_n6000.dtb \
+ 				socfpga_agilex5_mitysbc_devkit.dtb \
+ 				socfpga_agilex5_mitysbc_devkit_fmc.dtb \
+ 				socfpga_agilex5_mitysom_devkit.dtb \
++				socfpga_agilex5_mitysom_devkit_dma_example.dtb \
+ 				socfpga_agilex5_mitysom_devkit_fmc.dtb \
+ 				socfpga_agilex5_mitysom_devkit_pcie0_rp.dtb \
+ 				socfpga_agilex5_mitysom_devkit_pcie_ep.dtb \
+@@ -46,6 +47,14 @@ socfpga_agilex5_mitysbc_devkit_fmc-dtbs := \
+ 	socfpga_agilex5_mitysbc_devkit.dtb \
+ 	socfpga_agilex5_mitysbc_devkit_fmc.dtbo
+ 
++# dtc assumes the 2-cell root default for /fragment@1/__overlay__'s parent and
++# miscounts dma-ranges; soc@0 is #address-cells = <1>, so 3 cells is right.
++DTC_FLAGS_socfpga_agilex5_mity_a5e_devkit_dma_example := -Wno-dma_ranges_format
++
++socfpga_agilex5_mitysom_devkit_dma_example-dtbs := \
++	socfpga_agilex5_mitysom_devkit.dtb \
++	socfpga_agilex5_mity_a5e_devkit_dma_example.dtbo
++
+ socfpga_agilex5_mitysom_devkit_fmc-dtbs := \
+ 	socfpga_agilex5_mitysom_devkit.dtb \
+ 	socfpga_agilex5_mitysom_devkit_fmc.dtbo
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_dma_example.dtso b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_dma_example.dtso
+new file mode 100644
+index 000000000000..7b81f7061bd7
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_dma_example.dtso
+@@ -0,0 +1,66 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++/dts-v1/;
++/plugin/;
++
++#include <dt-bindings/interrupt-controller/arm-gic.h>
++#include <dt-bindings/interrupt-controller/irq.h>
++
++&{/} {
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++
++		dma_region: dma-region@90000000 {
++			compatible = "shared-dma-pool";
++			reg = <0x0 0x90000000 0x0 0x10000000>;
++			alignment = <0x0 0x1000>;
++			reusable;
++			linux,cma-default;
++		};
++	};
++
++	read-cl-msgdma {
++		compatible = "cl,msgdma";
++		dmas = <&dma_read 0>;
++		dma-names = "tx";
++	};
++
++	write-cl-msgdma {
++		compatible = "cl,msgdma";
++		dmas = <&dma_write 0>;
++		dma-names = "rx";
++	};
++};
++
++&hps_lw_bus {
++	#address-cells = <1>;
++	#size-cells = <1>;
++	/* The mSGDMA masters drive 32-bit addresses */
++	dma-ranges = <0x0 0x0 0xffffffff>;
++
++	dma_read: dma-controller@10000 {
++		compatible = "altr,socfpga-msgdma";
++		reg = <0x10000 0x20>, <0x10020 0x20>;
++		reg-names = "csr", "desc";
++		interrupt-parent = <&intc>;
++		interrupts = <GIC_SPI 18 IRQ_TYPE_LEVEL_HIGH>;
++		#dma-cells = <1>;
++		iommus = <&smmu 0x101>;
++		dma-coherent;
++	};
++
++	dma_write: dma-controller@10040 {
++		compatible = "altr,socfpga-msgdma";
++		reg = <0x10040 0x20>, <0x10060 0x20>, <0x10080 0x20>;
++		reg-names = "csr", "desc", "resp";
++		interrupt-parent = <&intc>;
++		interrupts = <GIC_SPI 19 IRQ_TYPE_LEVEL_HIGH>;
++		#dma-cells = <1>;
++		iommus = <&smmu 0x100>;
++		dma-coherent;
++	};
++};
+-- 
+2.43.7
+

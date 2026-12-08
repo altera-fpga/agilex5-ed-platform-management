@@ -1,0 +1,29 @@
+From 55e65fea2e17d9e9b47e81b351da93f74fa88271 Mon Sep 17 00:00:00 2001
+From: Sebastian Mroz <smroz@antmicro.com>
+Date: Wed, 14 Oct 2026 09:37:20 +0200
+Subject: [PATCH] sensors: refresh readings every 2 s
+
+The sensors page loads the readings once and never updates them.
+Refetch them every 2 s.
+
+Upstream-Status: Inappropriate
+Signed-off-by: Sebastian Mroz <smroz@antmicro.com>
+---
+ src/api/composables/useAllSubResources.ts | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/api/composables/useAllSubResources.ts b/src/api/composables/useAllSubResources.ts
+index 00ed2a0..bf83cf7 100644
+--- a/src/api/composables/useAllSubResources.ts
++++ b/src/api/composables/useAllSubResources.ts
+@@ -292,6 +292,7 @@ export function useAllSubResources<T>(
+     refetchOnMount: false, // Don't refetch when component remounts
+     refetchOnWindowFocus: false, // Don't refetch when window regains focus
+     refetchOnReconnect: false, // Don't refetch on network reconnect
++    refetchInterval: 2000, // Refresh sensor readings every 2 s
+     placeholderData: (prev) => prev,
+     retry: shouldRetry,
+     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+-- 
+2.55.0
+

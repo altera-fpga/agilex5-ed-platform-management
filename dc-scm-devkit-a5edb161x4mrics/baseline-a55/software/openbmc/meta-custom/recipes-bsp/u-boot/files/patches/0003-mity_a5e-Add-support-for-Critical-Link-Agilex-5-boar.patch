@@ -1,0 +1,675 @@
+From 71664897f0e352291f8602bd39b3646395ff8fe3 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Thu, 16 Jul 2026 08:05:27 -0400
+Subject: [PATCH] mity_a5e: Add support for Critical Link Agilex 5 boards
+
+Upstream-Status: Submitted [https://git.criticallink.com/git/u-boot-socfpga.git]
+Co-authored-by: Cursor <cursoragent@cursor.com>
+---
+ ...ocfpga_agilex5_mity_a5e_devkit-u-boot.dtsi |  85 ++++++++++++
+ .../dts/socfpga_agilex5_mity_a5e_devkit.dts   |  80 +++++++++++
+ arch/arm/mach-socfpga/Kconfig                 |  18 +++
+ board/cl/common/Kconfig                       |   9 ++
+ board/cl/common/MAINTAINERS                   |  23 ++++
+ board/cl/common/Makefile                      |   1 +
+ board/cl/common/agilex5.c                     |  12 ++
+ board/cl/mitysbc-a5e/Kconfig                  |   2 +
+ board/cl/mitysom-a5e/Kconfig                  |   2 +
+ configs/socfpga_mitysbc_a5e_defconfig         | 124 ++++++++++++++++++
+ configs/socfpga_mitysom_a5e_defconfig         | 124 ++++++++++++++++++
+ include/configs/socfpga_mity_a5e.h            |  11 ++
+ include/configs/socfpga_mitysbc_a5e.h         |  15 +++
+ include/configs/socfpga_mitysom_a5e.h         |  15 +++
+ 14 files changed, 521 insertions(+)
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
+ create mode 100644 arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
+ create mode 100644 board/cl/common/Kconfig
+ create mode 100644 board/cl/common/MAINTAINERS
+ create mode 100644 board/cl/common/agilex5.c
+ create mode 100644 board/cl/mitysbc-a5e/Kconfig
+ create mode 100644 board/cl/mitysom-a5e/Kconfig
+ create mode 100644 configs/socfpga_mitysbc_a5e_defconfig
+ create mode 100644 configs/socfpga_mitysom_a5e_defconfig
+ create mode 100644 include/configs/socfpga_mity_a5e.h
+ create mode 100644 include/configs/socfpga_mitysbc_a5e.h
+ create mode 100644 include/configs/socfpga_mitysom_a5e.h
+
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi b/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
+new file mode 100644
+index 00000000000..25f5759974b
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
+@@ -0,0 +1,85 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5-u-boot.dtsi"
++
++/ {
++	chosen {
++		u-boot,spl-boot-order = &mmc;
++	};
++
++	/* We define our memory node with a unit address (@0), which it should have
++	 * since it has a reg property; but for some reason Altera put a memory
++	 * node in socfpga_agilex5-u-boot.dtsi, so we need to (or at least should)
++	 * delete that.
++	 */
++	/delete-node/ memory;
++	memory@0 {
++		bootph-all;
++	};
++};
++
++&binman {
++	/delete-node/ kernel;
++};
++
++&mmc {
++	/* SD card default speed (DS) and UHS-I SDR12 mode timing configuration */
++	cdns,phy-dqs-timing-delay-sd-ds = <0x00780000>;
++	cdns,phy-gate-lpbk-ctrl-delay-sd-ds = <0x81a40040>;
++	cdns,phy-dll-slave-ctrl-sd-ds = <0x00a000fe>;
++	cdns,phy-dq-timing-delay-sd-ds = <0x28000001>;
++
++	/* SD card high speed and UHS-I SDR25 mode timing configuration */
++	cdns,phy-dqs-timing-delay-sd-hs = <0x780001>;
++	cdns,phy-gate-lpbk-ctrl-delay-sd-hs = <0x81a40040>;
++	cdns,phy-dq-timing-delay-sd-hs = <0x10000001>;
++	cdns,ctrl-hrs16-slave-ctrl-sd-hs = <0x101>;
++	cdns,ctrl-hrs07-timing-delay-sd-hs = <0xA0001>;
++
++	/* MMC HS52 and SD card UHS-I SDR50 mode timing configuration */
++	cdns,phy-dqs-timing-delay-emmc-sdr = <0x780004>;
++	cdns,phy-gate-lpbk-ctrl-delay-emmc-sdr = <0x80a40040>;
++	cdns,phy-dll-slave-ctrl-emmc-sdr = <0x4000004>;
++	cdns,phy-dq-timing-delay-emmc-sdr = <0x38000001>;
++	cdns,ctrl-hrs09-timing-delay-emmc-sdr = <0xf1c1800c>;
++	cdns,ctrl-hrs10-lpbk-ctrl-delay-emmc-sdr = <0x20000>;
++	cdns,ctrl-hrs16-slave-ctrl-emmc-sdr = <0x101>;
++	cdns,ctrl-hrs07-timing-delay-emmc-sdr = <0x90005>;
++
++	bootph-all;
++};
++
++&qspi {
++	/delete-property/ bootph-all;
++};
++
++&timer0 {
++	bootph-all;
++};
++
++&timer1 {
++	bootph-all;
++};
++
++&timer2 {
++	bootph-all;
++};
++
++&timer3 {
++	bootph-all;
++};
++
++&uart0 {
++	/delete-property/ bootph-all;
++};
++
++&uart1 {
++	bootph-all;
++};
++
++&watchdog0 {
++	/delete-property/ bootph-all;
++};
+diff --git a/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts b/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
+new file mode 100644
+index 00000000000..d6ae9915d1f
+--- /dev/null
++++ b/arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
+@@ -0,0 +1,80 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include "socfpga_agilex5.dtsi"
++
++/ {
++	model = "Critical Link Agilex 5 Development Kit";
++
++	aliases {
++		serial0 = &uart1;
++
++		/* Force enumerated bus number to match HW for factoryconfig EEPROM */
++		i2c1 = &i2c1;
++		i2c3 = &i2c3;
++	};
++
++	chosen {
++		stdout-path = "serial0:115200n8";
++	};
++
++	memory@0 {
++		device_type = "memory";
++		reg = <0 0 0 0>;
++	};
++};
++
++/* GPIOs needed to toggle USB resets and SDMMC select from U-Boot script */
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&i2c1 {
++	status = "okay";
++};
++
++&i2c3 {
++	status = "okay";
++};
++
++&osc1 {
++	clock-frequency = <25000000>;
++};
++
++&mmc {
++	bus-width = <4>;
++	disable-wp;
++	no-1-8-v;
++	cap-sd-highspeed;
++	cap-mmc-highspeed;
++	max-frequency = <50000000>;
++	sdhci-caps = <0x00000000 0x0000c800>;
++	sdhci-caps-mask = <0x00002007 0x0000ff00>;
++	status = "okay";
++};
++
++&timer0 {
++	status = "okay";
++};
++
++&timer1 {
++	status = "okay";
++};
++
++&timer2 {
++	status = "okay";
++};
++
++&timer3 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
+diff --git a/arch/arm/mach-socfpga/Kconfig b/arch/arm/mach-socfpga/Kconfig
+index da0891bf564..7e5e7021553 100644
+--- a/arch/arm/mach-socfpga/Kconfig
++++ b/arch/arm/mach-socfpga/Kconfig
+@@ -360,6 +360,16 @@ config TARGET_SOCFPGA_IS1
+ 	bool "IS1 (Cyclone V)"
+ 	select ARCH_SOCFPGA_CYCLONE5
+ 
++config TARGET_SOCFPGA_MITYSBC_A5E
++	bool "MitySBC-A5E (Agilex 5)"
++	select ARCH_SOCFPGA_AGILEX5
++	select BOARD_LATE_INIT
++
++config TARGET_SOCFPGA_MITYSOM_A5E
++	bool "MitySOM-A5E (Agilex 5)"
++	select ARCH_SOCFPGA_AGILEX5
++	select BOARD_LATE_INIT
++
+ config TARGET_SOCFPGA_SOFTING_VINING_FPGA
+ 	bool "Softing VIN|ING FPGA (Cyclone V)"
+ 	select BOARD_LATE_INIT
+@@ -420,6 +430,8 @@ config SYS_BOARD
+ 	default "de10-standard" if TARGET_SOCFPGA_TERASIC_DE10_STANDARD
+ 	default "is1" if TARGET_SOCFPGA_IS1
+ 	default "mcvevk" if TARGET_SOCFPGA_ARIES_MCVEVK
++	default "mitysbc-a5e" if TARGET_SOCFPGA_MITYSBC_A5E
++	default "mitysom-a5e" if TARGET_SOCFPGA_MITYSOM_A5E
+ 	default "n5x-socdk" if TARGET_SOCFPGA_N5X_SOCDK
+ 	default "secu1" if TARGET_SOCFPGA_ARRIA5_SECU1
+ 	default "sockit" if TARGET_SOCFPGA_TERASIC_SOCKIT
+@@ -442,6 +454,8 @@ config SYS_VENDOR
+ 	default "altera" if TARGET_SOCFPGA_CYCLONE5_SOCDK
+ 	default "altera" if TARGET_SOCFPGA_STRATIX10_SOCDK
+ 	default "aries" if TARGET_SOCFPGA_ARIES_MCVEVK
++	default "cl" if TARGET_SOCFPGA_MITYSBC_A5E
++	default "cl" if TARGET_SOCFPGA_MITYSOM_A5E
+ 	default "devboards" if TARGET_SOCFPGA_DEVBOARDS_DBM_SOC1
+ 	default "ebv" if TARGET_SOCFPGA_EBV_SOCRATES
+ 	default "google" if TARGET_SOCFPGA_CHAMELEONV3
+@@ -476,6 +490,8 @@ config SYS_CONFIG_NAME
+ 	default "socfpga_de10_standard" if TARGET_SOCFPGA_TERASIC_DE10_STANDARD
+ 	default "socfpga_is1" if TARGET_SOCFPGA_IS1
+ 	default "socfpga_mcvevk" if TARGET_SOCFPGA_ARIES_MCVEVK
++	default "socfpga_mitysbc_a5e" if TARGET_SOCFPGA_MITYSBC_A5E
++	default "socfpga_mitysom_a5e" if TARGET_SOCFPGA_MITYSOM_A5E
+ 	default "socfpga_n5x_socdk" if TARGET_SOCFPGA_N5X_SOCDK
+ 	default "socfpga_sockit" if TARGET_SOCFPGA_TERASIC_SOCKIT
+ 	default "socfpga_socrates" if TARGET_SOCFPGA_EBV_SOCRATES
+@@ -485,4 +501,6 @@ config SYS_CONFIG_NAME
+ 	default "socfpga_ac501soc" if TARGET_SOCFPGA_CORECOURSE_AC501SOC
+ 	default "socfpga_ac550soc" if TARGET_SOCFPGA_CORECOURSE_AC550SOC
+ 
++source "board/cl/common/Kconfig"
++
+ endif
+diff --git a/board/cl/common/Kconfig b/board/cl/common/Kconfig
+new file mode 100644
+index 00000000000..37dd9be8e1f
+--- /dev/null
++++ b/board/cl/common/Kconfig
+@@ -0,0 +1,9 @@
++if TARGET_SOCFPGA_MITYSBC_A5E || TARGET_SOCFPGA_MITYSOM_A5E
++
++config BOARD_EARLY_INIT_F
++	default y
++
++endif
++
++source "board/cl/mitysbc-a5e/Kconfig"
++source "board/cl/mitysom-a5e/Kconfig"
+diff --git a/board/cl/common/MAINTAINERS b/board/cl/common/MAINTAINERS
+new file mode 100644
+index 00000000000..d56420f6d17
+--- /dev/null
++++ b/board/cl/common/MAINTAINERS
+@@ -0,0 +1,23 @@
++MITYSBC_A5E
++M:	Mike Fiorenza <mfiorenza@criticallink.com>
++M:	Zach Miller <zmiller@criticallink.com>
++S:	Supported
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
++F:	board/cl/common/
++F:	board/cl/mitysbc-a5e/
++F:	configs/socfpga_mitysbc_a5e_defconfig
++F:	include/configs/socfpga_mity_a5e.h
++F:	include/configs/socfpga_mitysbc_a5e.h
++
++MITYSOM_A5E
++M:	Mike Fiorenza <mfiorenza@criticallink.com>
++M:	Zach Miller <zmiller@criticallink.com>
++S:	Supported
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit.dts
++F:	arch/arm/dts/socfpga_agilex5_mity_a5e_devkit-u-boot.dtsi
++F:	board/cl/common/
++F:	board/cl/mitysom-a5e/
++F:	configs/socfpga_mitysom_a5e_defconfig
++F:	include/configs/socfpga_mity_a5e.h
++F:	include/configs/socfpga_mitysom_a5e.h
+diff --git a/board/cl/common/Makefile b/board/cl/common/Makefile
+index cd19bd160cd..0d1945eb4dd 100644
+--- a/board/cl/common/Makefile
++++ b/board/cl/common/Makefile
+@@ -5,4 +5,5 @@
+ ifneq ($(CONFIG_XPL_BUILD),y)
+ obj-$(CONFIG_BOARD_LATE_INIT)		+= common_init.o
+ obj-y					+= config_block.o
++obj-$(CONFIG_ARCH_SOCFPGA_AGILEX5)	+= agilex5.o
+ endif
+diff --git a/board/cl/common/agilex5.c b/board/cl/common/agilex5.c
+new file mode 100644
+index 00000000000..e03f00d34be
+--- /dev/null
++++ b/board/cl/common/agilex5.c
+@@ -0,0 +1,12 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#include <asm/arch/misc.h>
++
++int board_early_init_f(void)
++{
++	socfpga_get_sys_mgr_addr();
++	return 0;
++}
+diff --git a/board/cl/mitysbc-a5e/Kconfig b/board/cl/mitysbc-a5e/Kconfig
+new file mode 100644
+index 00000000000..3f9ce8181ad
+--- /dev/null
++++ b/board/cl/mitysbc-a5e/Kconfig
+@@ -0,0 +1,2 @@
++config DEFAULT_DEVICE_TREE
++	default "socfpga_agilex5_mity_a5e_devkit"
+diff --git a/board/cl/mitysom-a5e/Kconfig b/board/cl/mitysom-a5e/Kconfig
+new file mode 100644
+index 00000000000..3f9ce8181ad
+--- /dev/null
++++ b/board/cl/mitysom-a5e/Kconfig
+@@ -0,0 +1,2 @@
++config DEFAULT_DEVICE_TREE
++	default "socfpga_agilex5_mity_a5e_devkit"
+diff --git a/configs/socfpga_mitysbc_a5e_defconfig b/configs/socfpga_mitysbc_a5e_defconfig
+new file mode 100644
+index 00000000000..2420f628cac
+--- /dev/null
++++ b/configs/socfpga_mitysbc_a5e_defconfig
+@@ -0,0 +1,124 @@
++CONFIG_ARM=y
++CONFIG_SPL_SYS_DCACHE_OFF=y
++CONFIG_ARCH_SOCFPGA=y
++CONFIG_TEXT_BASE=0x80200000
++CONFIG_NR_DRAM_BANKS=2
++CONFIG_HAS_CUSTOM_SYS_INIT_SP_ADDR=y
++CONFIG_CUSTOM_SYS_INIT_SP_ADDR=0x80300000
++CONFIG_SF_DEFAULT_MODE=0x2003
++CONFIG_ENV_SIZE=0x2000
++CONFIG_DM_GPIO=y
++CONFIG_OF_LIBFDT_OVERLAY=y
++CONFIG_DM_RESET=y
++CONFIG_SPL_STACK=0x71000
++CONFIG_SPL_HAS_BSS_LINKER_SECTION=y
++CONFIG_SPL_BSS_START_ADDR=0x9ff00000
++CONFIG_SPL_BSS_MAX_SIZE=0x100000
++CONFIG_SYS_LOAD_ADDR=0x82000000
++CONFIG_TARGET_SOCFPGA_MITYSBC_A5E=y
++CONFIG_IDENT_STRING="socfpga_agilex5"
++CONFIG_SPL_FS_FAT=y
++CONFIG_SPL_RECOVER_DATA_SECTION=y
++CONFIG_ARMV8_UDELAY_EVENT_STREAM=y
++CONFIG_DISTRO_DEFAULTS=y
++# CONFIG_EFI_LOADER is not set
++CONFIG_FIT=y
++CONFIG_SPL_FIT_SIGNATURE=y
++CONFIG_SPL_LOAD_FIT=y
++CONFIG_SPL_LOAD_FIT_ADDRESS=0x82000000
++CONFIG_QSPI_BOOT=y
++CONFIG_BOOTDELAY=5
++CONFIG_USE_BOOTARGS=y
++CONFIG_BOOTARGS="console=ttyS0,115200 initrd=0x90000000 root=/dev/ram0 rw init=/sbin/init ramdisk_size=10000000 earlycon panic=-1 nosmp kvm-arm.mode=nvhe"
++CONFIG_CYCLIC_MAX_CPU_TIME_US=1000
++CONFIG_MISC_INIT_R=y
++CONFIG_BLOBLIST=y
++CONFIG_BLOBLIST_FIXED=y
++CONFIG_BLOBLIST_ADDR=0x72000
++CONFIG_BLOBLIST_SIZE=0x1000
++CONFIG_SPL_MAX_SIZE=0x40000
++CONFIG_HANDOFF=y
++# CONFIG_SPL_RAW_IMAGE_SUPPORT is not set
++# CONFIG_SPL_SHARES_INIT_SP_ADDR is not set
++CONFIG_SPL_HAVE_INIT_STACK=y
++CONFIG_SPL_SYS_MALLOC=y
++CONFIG_SPL_HAS_CUSTOM_MALLOC_START=y
++CONFIG_SPL_CUSTOM_SYS_MALLOC_ADDR=0x9fa00000
++CONFIG_SPL_SYS_MALLOC_SIZE=0x500000
++CONFIG_SPL_CACHE=y
++CONFIG_SPL_MTD=y
++CONFIG_SPL_POWER_DOMAIN=y
++CONFIG_SPL_SPI_FLASH_MTD=y
++CONFIG_SPL_SPI_LOAD=y
++CONFIG_SYS_SPI_U_BOOT_OFFS=0x00400000
++CONFIG_SPL_ATF=y
++CONFIG_SPL_ATF_NO_PLATFORM_PARAM=y
++CONFIG_SYS_PROMPT="MITYSOM_A5E # "
++CONFIG_SYS_MAXARGS=32
++CONFIG_CMD_CONFIG=y
++# CONFIG_BOOTM_ELF is not set
++# CONFIG_CMD_ELF_BOOTVX is not set
++CONFIG_CMD_NVEDIT_SELECT=y
++CONFIG_CMD_MEMTEST=y
++# CONFIG_CMD_LZMADEC is not set
++# CONFIG_CMD_UNLZ4 is not set
++# CONFIG_CMD_UNZIP is not set
++CONFIG_CMD_GPIO=y
++CONFIG_CMD_I2C=y
++CONFIG_CMD_MMC=y
++CONFIG_CMD_MTD=y
++CONFIG_CMD_SPI=y
++CONFIG_CMD_USB=y
++CONFIG_CMD_WDT=y
++CONFIG_CMD_CACHE=y
++CONFIG_CMD_TIME=y
++CONFIG_CMD_TIMER=y
++# CONFIG_ISO_PARTITION is not set
++# CONFIG_EFI_PARTITION is not set
++CONFIG_OF_LIST=""
++CONFIG_ENV_IS_IN_FAT=y
++CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
++CONFIG_NET_RANDOM_ETHADDR=y
++CONFIG_DM_WARN=y
++CONFIG_SPL_DM_WARN=y
++CONFIG_SPL_DM_SEQ_ALIAS=y
++CONFIG_SPL_ALTERA_SDRAM=y
++CONFIG_DWAPB_GPIO=y
++CONFIG_DM_I2C=y
++CONFIG_SYS_I2C_DW=y
++CONFIG_MISC=y
++CONFIG_MMC_SDHCI=y
++CONFIG_MMC_SDHCI_ADMA=y
++CONFIG_SPL_MMC_SDHCI_ADMA=y
++CONFIG_MMC_SDHCI_CADENCE=y
++CONFIG_DM_MTD=y
++CONFIG_SPI_FLASH_SPANSION=y
++CONFIG_SPI_FLASH_STMICRO=y
++# CONFIG_SPI_FLASH_USE_4K_SECTORS is not set
++CONFIG_SPI_FLASH_MTD=y
++CONFIG_PHY_MARVELL=y
++CONFIG_RGMII=y
++CONFIG_PHY=y
++CONFIG_SPL_PHY=y
++CONFIG_NOP_PHY=y
++CONFIG_SPL_NOP_PHY=y
++CONFIG_AGILEX5_PMGR_POWER_DOMAIN=y
++CONFIG_SYS_NS16550_MEM32=y
++CONFIG_SPI=y
++CONFIG_CADENCE_QSPI=y
++CONFIG_DESIGNWARE_SPI=y
++CONFIG_TIMER=y
++CONFIG_DESIGNWARE_APB_TIMER=y
++CONFIG_USB=y
++CONFIG_USB_XHCI_HCD=y
++CONFIG_USB_XHCI_DWC3=y
++CONFIG_USB_DWC2=y
++CONFIG_USB_DWC3=y
++# CONFIG_WATCHDOG_AUTOSTART is not set
++CONFIG_DESIGNWARE_WATCHDOG=y
++CONFIG_WDT=y
++# CONFIG_SPL_USE_TINY_PRINTF is not set
++CONFIG_PANIC_HANG=y
++# CONFIG_SPL_CRC8 is not set
++CONFIG_SPL_CRC16=y
++# CONFIG_TOOLS_KWBIMAGE is not set
+diff --git a/configs/socfpga_mitysom_a5e_defconfig b/configs/socfpga_mitysom_a5e_defconfig
+new file mode 100644
+index 00000000000..df1d94ff4c3
+--- /dev/null
++++ b/configs/socfpga_mitysom_a5e_defconfig
+@@ -0,0 +1,124 @@
++CONFIG_ARM=y
++CONFIG_SPL_SYS_DCACHE_OFF=y
++CONFIG_ARCH_SOCFPGA=y
++CONFIG_TEXT_BASE=0x80200000
++CONFIG_NR_DRAM_BANKS=2
++CONFIG_HAS_CUSTOM_SYS_INIT_SP_ADDR=y
++CONFIG_CUSTOM_SYS_INIT_SP_ADDR=0x80300000
++CONFIG_SF_DEFAULT_MODE=0x2003
++CONFIG_ENV_SIZE=0x2000
++CONFIG_DM_GPIO=y
++CONFIG_OF_LIBFDT_OVERLAY=y
++CONFIG_DM_RESET=y
++CONFIG_SPL_STACK=0x71000
++CONFIG_SPL_HAS_BSS_LINKER_SECTION=y
++CONFIG_SPL_BSS_START_ADDR=0x9ff00000
++CONFIG_SPL_BSS_MAX_SIZE=0x100000
++CONFIG_SYS_LOAD_ADDR=0x82000000
++CONFIG_TARGET_SOCFPGA_MITYSOM_A5E=y
++CONFIG_IDENT_STRING="socfpga_agilex5"
++CONFIG_SPL_FS_FAT=y
++CONFIG_SPL_RECOVER_DATA_SECTION=y
++CONFIG_ARMV8_UDELAY_EVENT_STREAM=y
++CONFIG_DISTRO_DEFAULTS=y
++# CONFIG_EFI_LOADER is not set
++CONFIG_FIT=y
++CONFIG_SPL_FIT_SIGNATURE=y
++CONFIG_SPL_LOAD_FIT=y
++CONFIG_SPL_LOAD_FIT_ADDRESS=0x82000000
++CONFIG_QSPI_BOOT=y
++CONFIG_BOOTDELAY=5
++CONFIG_USE_BOOTARGS=y
++CONFIG_BOOTARGS="console=ttyS0,115200 initrd=0x90000000 root=/dev/ram0 rw init=/sbin/init ramdisk_size=10000000 earlycon panic=-1 nosmp kvm-arm.mode=nvhe"
++CONFIG_CYCLIC_MAX_CPU_TIME_US=1000
++CONFIG_MISC_INIT_R=y
++CONFIG_BLOBLIST=y
++CONFIG_BLOBLIST_FIXED=y
++CONFIG_BLOBLIST_ADDR=0x72000
++CONFIG_BLOBLIST_SIZE=0x1000
++CONFIG_SPL_MAX_SIZE=0x40000
++CONFIG_HANDOFF=y
++# CONFIG_SPL_RAW_IMAGE_SUPPORT is not set
++# CONFIG_SPL_SHARES_INIT_SP_ADDR is not set
++CONFIG_SPL_HAVE_INIT_STACK=y
++CONFIG_SPL_SYS_MALLOC=y
++CONFIG_SPL_HAS_CUSTOM_MALLOC_START=y
++CONFIG_SPL_CUSTOM_SYS_MALLOC_ADDR=0x9fa00000
++CONFIG_SPL_SYS_MALLOC_SIZE=0x500000
++CONFIG_SPL_CACHE=y
++CONFIG_SPL_MTD=y
++CONFIG_SPL_POWER_DOMAIN=y
++CONFIG_SPL_SPI_FLASH_MTD=y
++CONFIG_SPL_SPI_LOAD=y
++CONFIG_SYS_SPI_U_BOOT_OFFS=0x00400000
++CONFIG_SPL_ATF=y
++CONFIG_SPL_ATF_NO_PLATFORM_PARAM=y
++CONFIG_SYS_PROMPT="MITYSOM_A5E # "
++CONFIG_SYS_MAXARGS=32
++CONFIG_CMD_CONFIG=y
++# CONFIG_BOOTM_ELF is not set
++# CONFIG_CMD_ELF_BOOTVX is not set
++CONFIG_CMD_NVEDIT_SELECT=y
++CONFIG_CMD_MEMTEST=y
++# CONFIG_CMD_LZMADEC is not set
++# CONFIG_CMD_UNLZ4 is not set
++# CONFIG_CMD_UNZIP is not set
++CONFIG_CMD_GPIO=y
++CONFIG_CMD_I2C=y
++CONFIG_CMD_MMC=y
++CONFIG_CMD_MTD=y
++CONFIG_CMD_SPI=y
++CONFIG_CMD_USB=y
++CONFIG_CMD_WDT=y
++CONFIG_CMD_CACHE=y
++CONFIG_CMD_TIME=y
++CONFIG_CMD_TIMER=y
++# CONFIG_ISO_PARTITION is not set
++# CONFIG_EFI_PARTITION is not set
++CONFIG_OF_LIST=""
++CONFIG_ENV_IS_IN_FAT=y
++CONFIG_ENV_FAT_DEVICE_AND_PART="0:1"
++CONFIG_NET_RANDOM_ETHADDR=y
++CONFIG_DM_WARN=y
++CONFIG_SPL_DM_WARN=y
++CONFIG_SPL_DM_SEQ_ALIAS=y
++CONFIG_SPL_ALTERA_SDRAM=y
++CONFIG_DWAPB_GPIO=y
++CONFIG_DM_I2C=y
++CONFIG_SYS_I2C_DW=y
++CONFIG_MISC=y
++CONFIG_MMC_SDHCI=y
++CONFIG_MMC_SDHCI_ADMA=y
++CONFIG_SPL_MMC_SDHCI_ADMA=y
++CONFIG_MMC_SDHCI_CADENCE=y
++CONFIG_DM_MTD=y
++CONFIG_SPI_FLASH_SPANSION=y
++CONFIG_SPI_FLASH_STMICRO=y
++# CONFIG_SPI_FLASH_USE_4K_SECTORS is not set
++CONFIG_SPI_FLASH_MTD=y
++CONFIG_PHY_MARVELL=y
++CONFIG_RGMII=y
++CONFIG_PHY=y
++CONFIG_SPL_PHY=y
++CONFIG_NOP_PHY=y
++CONFIG_SPL_NOP_PHY=y
++CONFIG_AGILEX5_PMGR_POWER_DOMAIN=y
++CONFIG_SYS_NS16550_MEM32=y
++CONFIG_SPI=y
++CONFIG_CADENCE_QSPI=y
++CONFIG_DESIGNWARE_SPI=y
++CONFIG_TIMER=y
++CONFIG_DESIGNWARE_APB_TIMER=y
++CONFIG_USB=y
++CONFIG_USB_XHCI_HCD=y
++CONFIG_USB_XHCI_DWC3=y
++CONFIG_USB_DWC2=y
++CONFIG_USB_DWC3=y
++# CONFIG_WATCHDOG_AUTOSTART is not set
++CONFIG_DESIGNWARE_WATCHDOG=y
++CONFIG_WDT=y
++# CONFIG_SPL_USE_TINY_PRINTF is not set
++CONFIG_PANIC_HANG=y
++# CONFIG_SPL_CRC8 is not set
++CONFIG_SPL_CRC16=y
++# CONFIG_TOOLS_KWBIMAGE is not set
+diff --git a/include/configs/socfpga_mity_a5e.h b/include/configs/socfpga_mity_a5e.h
+new file mode 100644
+index 00000000000..7af1a6cb63f
+--- /dev/null
++++ b/include/configs/socfpga_mity_a5e.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#ifndef __CONFIG_SOCFPGA_MITY_A5E_H__
++#define __CONFIG_SOCFPGA_MITY_A5E_H__
++
++#include <configs/socfpga_soc64_common.h>
++
++#endif	/* __CONFIG_SOCFPGA_MITY_A5E_H__ */
+diff --git a/include/configs/socfpga_mitysbc_a5e.h b/include/configs/socfpga_mitysbc_a5e.h
+new file mode 100644
+index 00000000000..f1a1864ea07
+--- /dev/null
++++ b/include/configs/socfpga_mitysbc_a5e.h
+@@ -0,0 +1,15 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#ifndef __CONFIG_SOCFPGA_MITYSBC_A5E_H__
++#define __CONFIG_SOCFPGA_MITYSBC_A5E_H__
++
++#include <configs/socfpga_mity_a5e.h>
++
++#define CFG_SYS_EEPROM_BUS_NUM 3
++#define CFG_SYS_I2C_EEPROM_ADDR 0x54
++#define CFG_SYS_I2C_EEPROM_ADDR_LEN 2
++
++#endif	/* __CONFIG_SOCFPGA_MITYSBC_A5E_H__ */
+diff --git a/include/configs/socfpga_mitysom_a5e.h b/include/configs/socfpga_mitysom_a5e.h
+new file mode 100644
+index 00000000000..fb5d6e8eb9a
+--- /dev/null
++++ b/include/configs/socfpga_mitysom_a5e.h
+@@ -0,0 +1,15 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++
++#ifndef __CONFIG_SOCFPGA_MITYSOM_A5E_H__
++#define __CONFIG_SOCFPGA_MITYSOM_A5E_H__
++
++#include <configs/socfpga_mity_a5e.h>
++
++#define CFG_SYS_EEPROM_BUS_NUM 1
++#define CFG_SYS_I2C_EEPROM_ADDR 0x50
++#define CFG_SYS_I2C_EEPROM_ADDR_LEN 2
++
++#endif	/* __CONFIG_SOCFPGA_MITYSOM_A5E_H__ */

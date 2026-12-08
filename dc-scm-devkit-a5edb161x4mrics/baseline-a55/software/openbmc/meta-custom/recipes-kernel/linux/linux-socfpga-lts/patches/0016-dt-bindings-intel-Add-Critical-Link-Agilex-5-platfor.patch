@@ -1,0 +1,28 @@
+From de100a70be093e3d426ab9342f50aa907adb3160 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Wed, 15 Oct 2025 16:11:05 -0400
+Subject: [PATCH 16/24] dt-bindings: intel: Add Critical Link Agilex 5 platform
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+ compatibles
+
+---
+ Documentation/devicetree/bindings/arm/intel,socfpga.yaml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/arm/intel,socfpga.yaml b/Documentation/devicetree/bindings/arm/intel,socfpga.yaml
+index beb37614c0f6..47460002dca1 100644
+--- a/Documentation/devicetree/bindings/arm/intel,socfpga.yaml
++++ b/Documentation/devicetree/bindings/arm/intel,socfpga.yaml
+@@ -24,6 +24,9 @@ properties:
+       - description: Agilex5 boards
+         items:
+           - enum:
++              - cl,socfpga-agilex5-mitysbc
++              - cl,socfpga-agilex5-mitysom
++              - cl,socfpga-agilex5-mitysom-mini
+               - intel,socfpga-agilex5-socdk
+               - intel,socfpga-agilex5-socdk-nand
+               - intel,socfpga-agilex5-socdk-013b
+-- 
+2.43.7
+

@@ -1,0 +1,1812 @@
+From 6172333072dc7e5f4b60855ea1c8f6144b654732 Mon Sep 17 00:00:00 2001
+From: Zach Miller <zmiller@criticallink.com>
+Date: Mon, 18 May 2026 13:52:14 -0400
+Subject: arm64: dts: intel: mity_a5e: Add Critical Link Agilex 5
+
+Upstream-Status: Submitted [https://git.criticallink.com/git/linux-socfpga.git]
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
+---
+ arch/arm64/boot/dts/intel/Makefile            |  28 ++
+ .../dts/intel/socfpga_agilex5_mity_a5e.dtsi   | 183 ++++++++
+ .../socfpga_agilex5_mity_a5e_devkit_fmc.dtsi  |  80 ++++
+ ...fpga_agilex5_mity_a5e_devkit_pcie0_rp.dtso |  70 +++
+ .../dts/intel/socfpga_agilex5_mitysbc.dtsi    |  55 +++
+ .../intel/socfpga_agilex5_mitysbc_devkit.dts  | 336 +++++++++++++++
+ .../socfpga_agilex5_mitysbc_devkit_fmc.dtso   |  32 ++
+ .../dts/intel/socfpga_agilex5_mitysom.dtsi    |  38 ++
+ .../intel/socfpga_agilex5_mitysom_devkit.dts  | 405 ++++++++++++++++++
+ .../socfpga_agilex5_mitysom_devkit_fmc.dtso   |  21 +
+ ...ocfpga_agilex5_mitysom_devkit_pcie_ep.dtso |  19 +
+ .../intel/socfpga_agilex5_mitysom_mini.dtsi   |  38 ++
+ .../socfpga_agilex5_mitysom_mini_devkit.dts   | 319 ++++++++++++++
+ ...fpga_agilex5_mitysom_mini_devkit_hvio.dtso |  57 +++
+ 14 files changed, 1681 insertions(+)
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e.dtsi
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_fmc.dtsi
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_pcie0_rp.dtso
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc.dtsi
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit_fmc.dtso
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom.dtsi
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit.dts
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_fmc.dtso
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_pcie_ep.dtso
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini.dtsi
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit.dts
+ create mode 100644 arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit_hvio.dtso
+
+diff --git a/arch/arm64/boot/dts/intel/Makefile b/arch/arm64/boot/dts/intel/Makefile
+index c3a1ab76d546..c79e218587da 100644
+--- a/arch/arm64/boot/dts/intel/Makefile
++++ b/arch/arm64/boot/dts/intel/Makefile
+@@ -10,6 +10,14 @@ dtb-$(CONFIG_ARCH_INTEL_SOCFPGA) += socfpga_agilex_n6000.dtb \
+ 				socfpga_agilex3_socdk_cfg2.dtb \
+ 				socfpga_agilex3_socdk_qspi_atfboot.dtb \
+ 				socfpga_agilex3_socdk_sdmmc_atfboot.dtb \
++				socfpga_agilex5_mitysbc_devkit.dtb \
++				socfpga_agilex5_mitysbc_devkit_fmc.dtb \
++				socfpga_agilex5_mitysom_devkit.dtb \
++				socfpga_agilex5_mitysom_devkit_fmc.dtb \
++				socfpga_agilex5_mitysom_devkit_pcie0_rp.dtb \
++				socfpga_agilex5_mitysom_devkit_pcie_ep.dtb \
++				socfpga_agilex5_mitysom_mini_devkit.dtb \
++				socfpga_agilex5_mitysom_mini_devkit_hvio.dtb \
+ 				socfpga_agilex5_de25_nano.dtb \
+ 				socfpga_agilex5_de25s.dtb \
+ 				socfpga_agilex5_socdk_a0.dtb \
+@@ -39,3 +47,23 @@ dtb-$(CONFIG_ARCH_INTEL_SOCFPGA) += socfpga_agilex_n6000.dtb \
+ 				socfpga_n5x_socdk.dtb
+ dtb-$(CONFIG_ARCH_KEEMBAY) += keembay-evm.dtb
+ dtb-$(CONFIG_ARCH_DM) += socfpga_dm_simics.dtb
++
++socfpga_agilex5_mitysbc_devkit_fmc-dtbs := \
++	socfpga_agilex5_mitysbc_devkit.dtb \
++	socfpga_agilex5_mitysbc_devkit_fmc.dtbo
++
++socfpga_agilex5_mitysom_devkit_fmc-dtbs := \
++	socfpga_agilex5_mitysom_devkit.dtb \
++	socfpga_agilex5_mitysom_devkit_fmc.dtbo
++
++socfpga_agilex5_mitysom_devkit_pcie0_rp-dtbs := \
++	socfpga_agilex5_mitysom_devkit.dtb \
++	socfpga_agilex5_mity_a5e_devkit_pcie0_rp.dtbo
++
++socfpga_agilex5_mitysom_devkit_pcie_ep-dtbs := \
++	socfpga_agilex5_mitysom_devkit.dtb \
++	socfpga_agilex5_mitysom_devkit_pcie_ep.dtbo
++
++socfpga_agilex5_mitysom_mini_devkit_hvio-dtbs := \
++	socfpga_agilex5_mitysom_mini_devkit.dtb \
++	socfpga_agilex5_mitysom_mini_devkit_hvio.dtbo
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e.dtsi b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e.dtsi
+new file mode 100644
+index 000000000000..e1c24c219a62
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e.dtsi
+@@ -0,0 +1,183 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++#include "socfpga_agilex5.dtsi"
++
++/ {
++	memory@0 {
++		device_type = "memory";
++		/* We expect the bootloader to fill in the reg */
++		reg = <0x0 0x0 0x0 0x0>;
++	};
++};
++
++/*
++ * For MitySOM:
++ *
++ * A 25 MHz oscillator is present on the SOM and can be looped back through the
++ * baseboard as the default HPS clock. A baseboard device tree can override
++ * this frequency if the baseboard uses its own clock instead.
++ *
++ * For MitySBC:
++ *
++ * As a single board computer, the onboard 25 MHz oscillator is the fixed HPS
++ * clock.
++ */
++&osc1 {
++	clock-frequency = <25000000>;
++};
++
++/*
++ * MitySOM / MitySBC includes a QSPI NOR flash device as the first stage boot
++ * medium. Typically this is flashed with a JIC file via JTAG, but it may also
++ * be flashed with an RPD file from on-device by enabling this node.
++ */
++&qspi {
++	/delete-property/ cdns,fifo-depth;
++
++	flash@0 {
++		compatible = "jedec,spi-nor";
++		reg = <0>;
++
++		/*
++		 * 100 MHz is supported for most commands but may require
++		 * additional tuning.
++		 */
++		spi-max-frequency = <50000000>;
++
++		/*
++		 * Note that Altera has not marked their compatible for the
++		 * QSPI controller as supporting quad TX, so this results in a
++		 * warning at boot. The TRM indicates it's supported for HPS
++		 * access though and Altera's own socdk device tree upstream
++		 * sets it, so leave it here and we'll have it ready to go if
++		 * they ever do mark support. In some quick testing though, it
++		 * doesn't make much difference since programming is so slow
++		 * anyway. The QSPI controller driver unconditionally marks
++		 * support for quad RX.
++		 */
++		spi-tx-bus-width = <4>;
++		spi-rx-bus-width = <4>;
++
++		m25p,fast-read;
++
++		cdns,read-delay = <1>;
++		cdns,tshsl-ns = <50>;
++		cdns,tsd2d-ns = <50>;
++		cdns,tchsh-ns = <4>;
++		cdns,tslch-ns = <4>;
++
++		partitions {
++			compatible = "fixed-partitions";
++			#address-cells = <1>;
++			#size-cells = <1>;
++
++			qspi_boot: partition@0 {
++				reg = <0x0 0x2000000>;
++				label = "u-boot";
++			};
++		};
++	};
++};
++
++&smmu {
++	status = "okay";
++};
++
++&soc {
++	/*
++	 * The address width for this bridge is configurable in Platform
++	 * Designer, so it's disabled here with its ranges property omitted
++	 * with the intent that concrete device trees set the size in ranges
++	 * appropriately.
++	 */
++	hps_lw_bus: bus@20000000 {
++		compatible = "simple-bus";
++		#address-cells = <1>;
++		#size-cells = <1>;
++		status = "disabled";
++	};
++};
++
++&temp_volt {
++	temperature {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		input@0 {
++			reg = <0x0>;
++			label = "Main Die SDM";
++		};
++
++		input@10000 {
++			reg = <0x10000>;
++			label = "Main Die corner bottom left max";
++		};
++
++		input@30000 {
++			reg = <0x30000>;
++			label = "Main Die corner bottom right max";
++		};
++
++		input@40000 {
++			reg = <0x40000>;
++			label = "Main Die corner top right max";
++		};
++	};
++
++	voltage {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		input@2 {
++			reg = <2>;
++			label = "0.8V VCC";
++		};
++
++		input@3 {
++			reg = <3>;
++			label = "1.8V VCCIO_SDM";
++		};
++
++		input@4 {
++			reg = <4>;
++			label = "1.8V VCCPT";
++		};
++
++		input@5 {
++			reg = <5>;
++			label = "1.2V VCCRCORE";
++		};
++
++		input@6 {
++			reg = <6>;
++			label = "1.0V VCCH";
++		};
++
++		input@7 {
++			reg = <7>;
++			label = "0.8V VCCL";
++		};
++	};
++};
++
++&watchdog0 {
++	status = "okay";
++};
++
++&watchdog1 {
++	status = "okay";
++};
++
++&watchdog2 {
++	status = "okay";
++};
++
++&watchdog3 {
++	status = "okay";
++};
++
++&watchdog4 {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_fmc.dtsi b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_fmc.dtsi
+new file mode 100644
+index 000000000000..c0097939ec75
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_fmc.dtsi
+@@ -0,0 +1,80 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++#include <dt-bindings/clock/intel,agilex5-clkmgr.h>
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/interrupt-controller/arm-gic.h>
++#include <dt-bindings/interrupt-controller/irq.h>
++
++&{/} {
++	/*
++	 * This is really a switch for *both* the FMC 12 V and 3.3 V supplies
++	 * (but not VADJ, which is always on); as of 6.12, Linux doesn't have
++	 * great support for multiple regulators sharing a single enable GPIO
++	 * (causing their states to get out of sync).
++	 *
++	 * Ideally we'd model this as separate 12 V and 3.3 V regulators, but
++	 * without proper shared enable support, the only way I see to do that
++	 * without writing a new driver is to lie and make one the vin-supply
++	 * of the other; but that leaves the child without a state attribute to
++	 * read from sysfs, and since userspace-consumer (regulator-output)
++	 * requests its vout-supply exclusively, a child regulator is
++	 * completely useless without at least being able to read its state.
++	 * Furthermore, a fixed regulator without an enable GPIO is assumed to
++	 * be always enabled, so when userspace-consumer requests the child,
++	 * the child's supply gets automatically enabled as well. We
++	 * specifically *don't* want these supplies getting enabled on their
++	 * own since userspace may have more setup to do first (checking vadj,
++	 * setting pinmuxing, etc.), so that makes this child/parent arrangment
++	 * an even worse option.
++	 */
++	reg_fmc: regulator-fmc {
++		compatible = "regulator-fixed";
++		regulator-name = "fmc";
++		gpio = <&fmc_power_en 0 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++	};
++
++	/* Virtual regulator to control the above from userspace */
++	reg_fmc_userspace: regulator-fmc-userspace {
++		compatible = "regulator-output";
++		vout-supply = <&reg_fmc>;
++	};
++};
++
++&hps_lw_bus {
++	#address-cells = <1>;
++	#size-cells = <1>;
++
++	fmc_i2c: i2c@80 {
++		compatible = "altr,softip-i2c-v1.0";
++		reg = <0x80 0x40>;
++		interrupt-parent = <&intc>;
++		interrupts = <GIC_SPI 21 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&clkmgr AGILEX5_S2F_USER0_CLK>;
++		clock-frequency = <100000>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		fifo-size = <32>;
++	};
++
++	fmc_power_en: gpio@d0 {
++		compatible = "altr,pio-1.0";
++		reg = <0xd0 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "FMC_POWER_EN";
++		altr,ngpio = <1>;
++	};
++
++	fmc_pg_m2c: gpio@f0 {
++		compatible = "altr,pio-1.0";
++		reg = <0xf0 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "FMC_PG_M2C";
++		altr,ngpio = <1>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_pcie0_rp.dtso b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_pcie0_rp.dtso
+new file mode 100644
+index 000000000000..b00531595212
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mity_a5e_devkit_pcie0_rp.dtso
+@@ -0,0 +1,70 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++/dts-v1/;
++/plugin/;
++
++#include <dt-bindings/interrupt-controller/arm-gic.h>
++#include <dt-bindings/interrupt-controller/irq.h>
++
++&{/} {
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++
++		pcie0_msi_ordering: pcie0-msi-ordering@88faff000 {
++			reg = <0x8 0x8faff000 0x0 0x1000>;
++			no-map;
++		};
++	};
++};
++
++&hps_lw_bus {
++	#address-cells = <1>;
++	#size-cells = <1>;
++
++	pcie0_msi_to_gic: msi@18080 {
++		compatible = "altr,msi-1.0";
++		reg = <0x18080 0x10>, <0x18000 0x80>;
++		reg-names = "csr", "vector_slave";
++		interrupt-parent = <&intc>;
++		interrupts = <GIC_SPI 18 IRQ_TYPE_LEVEL_HIGH>;
++		msi-controller;
++		num-vectors = <32>;
++	};
++};
++
++&soc {
++	#address-cells = <1>;
++	#size-cells = <1>;
++
++	pcie0_hip_mcdma: pcie@60000000 {
++		compatible = "altr,pcie-root-port-4.0";
++		reg = <0x60000000 0x1000>,
++		      <0x20010000 0x8000>,
++		      <0x60080000 0x1000>;
++		reg-names = "Txs", "Cra", "Hip";
++		interrupt-parent = <&intc>;
++		interrupts = <GIC_SPI 19 IRQ_TYPE_LEVEL_HIGH>;
++		#interrupt-cells = <1>;
++		device_type = "pci";
++		bus-range = <0x0 0xff>;
++		ranges = <0x82000000 0x0 0x100000 0x50100000 0x0 0xff00000>;
++		msi-parent = <&pcie0_msi_to_gic>;
++		#address-cells = <3>;
++		#size-cells = <2>;
++		interrupt-map-mask = <0 0 0 7>;
++		interrupt-map = <0 0 0 1 &pcie0_intc 1>,
++				<0 0 0 2 &pcie0_intc 2>,
++				<0 0 0 3 &pcie0_intc 3>,
++				<0 0 0 4 &pcie0_intc 4>;
++
++		pcie0_intc: legacy-interrupt-controller {
++			interrupt-controller;
++			#address-cells = <0>;
++			#interrupt-cells = <1>;
++		};
++	};
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc.dtsi b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc.dtsi
+new file mode 100644
+index 000000000000..caf06c1997d5
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc.dtsi
+@@ -0,0 +1,55 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++#include "socfpga_agilex5_mity_a5e.dtsi"
++
++/ {
++	compatible = "cl,socfpga-agilex5-mitysbc", "intel,socfpga-agilex5";
++	model = "MitySBC-A5E";
++
++	aliases {
++		serial0 = &uart1;
++	};
++
++	chosen {
++		stdout-path = "serial0:115200n8";
++	};
++
++	reg_sbc_1v8: regulator-sbc-1v8 {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_sbc_1v8";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++};
++
++&i2c3 {
++	clock-frequency = <100000>;
++	status = "okay";
++
++	/*
++	 * This is needed for the Si5338 PLLs as they have a minimum data hold
++	 * time of 100 ns. Without this, i2cdetect may or may not find these
++	 * devices on the bus and i2cget/i2cset will most likely always fail.
++	 */
++	i2c-sda-hold-time-ns = <100>;
++
++	factoryconfig: eeprom@54 {
++		compatible = "atmel,24c256";
++		reg = <0x54>;
++		vcc-supply = <&reg_sbc_1v8>;
++	};
++};
++
++&qspi {
++	flash@0 {
++		vcc-supply = <&reg_sbc_1v8>;
++	};
++};
++
++&uart1 {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts
+new file mode 100644
+index 000000000000..1df0483623a0
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit.dts
+@@ -0,0 +1,336 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++#include <dt-bindings/clock/intel,agilex5-clkmgr.h>
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/leds/common.h>
++#include "socfpga_agilex5_mitysbc.dtsi"
++
++/ {
++	model = "MitySBC-A5E Development Kit";
++
++	aliases {
++		ethernet0 = &gmac1;
++	};
++
++	connector {
++		compatible = "usb-c-connector";
++		label = "USB-C";
++		data-role = "dual";
++		pd-disable;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				hs_ep: endpoint {
++					remote-endpoint = <&usb3_hs_ep>;
++				};
++			};
++
++			port@1 {
++				reg = <1>;
++
++				ss_ep: endpoint {
++					remote-endpoint = <&hd3ss3220_in_ep>;
++				};
++			};
++		};
++	};
++
++	led-controller {
++		compatible = "gpio-leds";
++
++		led-0 {
++			gpios = <&hps_gp_out 1 GPIO_ACTIVE_HIGH>;
++			function = LED_FUNCTION_STATUS;
++			function-enumerator = <0>;
++			linux,default-trigger = "heartbeat";
++		};
++
++		led-1 {
++			gpios = <&hps_gp_out 2 GPIO_ACTIVE_HIGH>;
++			function = LED_FUNCTION_STATUS;
++			function-enumerator = <1>;
++			linux,default-trigger = "mmc0";
++		};
++	};
++
++	/*
++	 * This VBUS regulator really only exists to silence a warning from the
++	 * PHY driver about using a dummy regulator; VBUS is not actually
++	 * controlled via the Linux regulator framework for our board. To that
++	 * end, this is marked boot-on and always-on to make it clear the
++	 * regulator framework isn't controlling it, even though those markings
++	 * are inaccurate. (The controller turns VBUS on and off as needed for
++	 * the Type-C port.)
++	 */
++	reg_vbus_usb_c: regulator-vbus-usb-c {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_vbus_usb_c";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++};
++
++&gmac1 {
++	phy-mode = "rgmii";
++	phy-handle = <&emac1_phy0>;
++	max-frame-size = <9000>;
++	status = "okay";
++
++	mdio0 {
++		compatible = "snps,dwmac-mdio";
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		emac1_phy0: ethernet-phy@3 {
++			reg = <3>;
++
++			txd0-skew-psec = <(-700)>;
++			txd1-skew-psec = <(-700)>;
++			txd2-skew-psec = <(-700)>;
++			txd3-skew-psec = <(-700)>;
++			txen-skew-psec = <(-700)>;
++			txc-skew-psec = <2400>;
++
++			rxd0-skew-psec = <0>;
++			rxd1-skew-psec = <0>;
++			rxd2-skew-psec = <0>;
++			rxd3-skew-psec = <0>;
++			rxdv-skew-psec = <0>;
++			rxc-skew-psec = <2400>;
++		};
++	};
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&hps_lw_bus {
++	ranges = <0x0 0x20000000 0x20000000>;
++	status = "okay";
++
++	sysid_qsys: sysid@0 {
++		compatible = "altr,sysid-1.0";
++		reg = <0x0 0x8>;
++	};
++
++	hd3ss3220_int: gpio@10 {
++		compatible = "altr,pio-1.0";
++		reg = <0x10 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "USB_C_CONN_INT";
++		#interrupt-cells = <2>;
++		interrupt-controller;
++		interrupts = <GIC_SPI 20 IRQ_TYPE_LEVEL_HIGH>;
++		altr,ngpio = <1>;
++		altr,interrupt-type = <IRQ_TYPE_EDGE_FALLING>;
++	};
++};
++
++&i2c1 {
++	status = "okay";
++
++	pca9548: i2c-mux@70 {
++		compatible = "nxp,pca9548";
++		reg = <0x70>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		vdd-supply = <&reg_sbc_1v8>;
++
++		cam1: i2c@0 {
++			reg = <0>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam2: i2c@1 {
++			reg = <1>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam3: i2c@2 {
++			reg = <2>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam4: i2c@3 {
++			reg = <3>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam5: i2c@4 {
++			reg = <4>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam6: i2c@5 {
++			reg = <5>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam7: i2c@6 {
++			reg = <6>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam8: i2c@7 {
++			reg = <7>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++	};
++};
++
++&i2c3 {
++	hd3ss3220@47 {
++		compatible = "ti,hd3ss3220";
++		reg = <0x47>;
++		interrupt-parent = <&hd3ss3220_int>;
++		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				hd3ss3220_in_ep: endpoint {
++					remote-endpoint = <&ss_ep>;
++				};
++			};
++
++			port@1 {
++				reg = <1>;
++
++				hd3ss3220_out_ep: endpoint {
++					remote-endpoint = <&usb3_role_switch>;
++				};
++			};
++		};
++	};
++};
++
++&i3c0 {
++	status = "okay";
++};
++
++/*
++ * Altera put these regulators in the SoC dtsi for some reason, but as we don't
++ * have voltage switching capability for SD/eMMC, they don't really represent
++ * anything for us (and Altera has been asked upstream to remove them). The
++ * sd_io_1v8_reg node in particular is problematic because it's a
++ * regulator-gpio and at the SoC level, Altera had to omit the controlling GPIO
++ * line; we don't have one either though, so we get a boot message that probe
++ * fails. Additionally, all three of these nodes cause dtbs_check warnings
++ * because Altera put them on a simple-bus and they don't have reg or ranges
++ * properties, so just delete all three nodes.
++ */
++/delete-node/ &sd_emmc_power;
++/delete-node/ &emmc_io_1v8_reg;
++/delete-node/ &sd_io_1v8_reg;
++
++/* TODO: eMMC support */
++&mmc {
++	bus-width = <4>;
++	disable-wp;
++	no-1-8-v;
++	no-mmc;
++	cap-sd-highspeed;
++	max-frequency = <50000000>;
++	status = "okay";
++};
++
++&porta {
++	gpio-line-names = "", "", "", "USB_RESETN", "SDCARD_PRESENT", "", "",
++			  "", "", "", "SDMMC_SELECT";
++};
++
++&portb {
++	gpio-line-names = "", "", "", "", "", "", "", "", "", "", "", "", "",
++			  "", "", "", "", "", "", "", "ETH1_RESETN";
++};
++
++&qspi {
++	/* Enable access to the first stage boot flash */
++	status = "okay";
++};
++
++&soc {
++	hps_gp_out: gpio@10d120e4 {
++		compatible = "altr,agilex5-gpio";
++		reg = <0x10d120e4 0x4>;
++		reg-names = "dat";
++		#gpio-cells = <2>;
++		gpio-controller;
++		ngpios = <3>;
++		gpio-line-names = "FABRIC_RESET", "DEBUG_LED1", "DEBUG_LED2";
++	};
++};
++
++&usb31 {
++	usb-role-switch;
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@0 {
++			reg = <0>;
++
++			usb3_hs_ep: endpoint {
++				remote-endpoint = <&hs_ep>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++
++			usb3_role_switch: endpoint {
++				remote-endpoint = <&hd3ss3220_out_ep>;
++			};
++		};
++	};
++};
++
++&usbphy0 {
++	vbus-supply = <&reg_vbus_usb_c>;
++
++	/*
++	 * We can't currently get the dwc3 driver to grab this PHY node without
++	 * essentially redoing the dwc3 node, so we can't use this reset
++	 * property: the PHY driver asserts the reset during probe, and without
++	 * being connected to the dwc3 driver, there's nobody to subsequently
++	 * release the reset. The generic PHY lookup (via the phys property in
++	 * the dwc3 node) fails due to special handling of usb-nop-xceiv PHYs,
++	 * and using the USB-specific lookup (via the usb-phy property in the
++	 * dwc3 node) breaks dwc3 probing altogether because the way Altera's
++	 * structured the dwc3 node doesn't play nice with deferred probing.
++	 * (The PHY happens to probe later, so dwc3 initially gets deferred.)
++	 * Altera appears to be upstreaming changes to the dwc3 driver/device
++	 * tree node, so hopefully this reset will become usable here in the
++	 * near future.
++	 */
++	/* reset-gpios = <&porta 3 GPIO_ACTIVE_LOW>; */
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit_fmc.dtso b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit_fmc.dtso
+new file mode 100644
+index 000000000000..25cfca3c92f7
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysbc_devkit_fmc.dtso
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++/dts-v1/;
++/plugin/;
++
++#include "socfpga_agilex5_mity_a5e_devkit_fmc.dtsi"
++
++&hps_lw_bus {
++	#address-cells = <1>;
++	#size-cells = <1>;
++
++	fmc_prsnt_n: gpio@c0 {
++		compatible = "altr,pio-1.0";
++		reg = <0xc0 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "FMC_PRSNT_N";
++		altr,ngpio = <1>;
++	};
++
++	fmc_pg_c2m: gpio@e0 {
++		compatible = "altr,pio-1.0";
++		reg = <0xe0 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "FMC_PG_C2M";
++		altr,ngpio = <1>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom.dtsi b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom.dtsi
+new file mode 100644
+index 000000000000..f54cf7885838
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom.dtsi
+@@ -0,0 +1,38 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++#include "socfpga_agilex5_mity_a5e.dtsi"
++
++/ {
++	compatible = "cl,socfpga-agilex5-mitysom", "intel,socfpga-agilex5";
++	model = "MitySOM-A5E";
++
++	reg_som_1v8: regulator-som-1v8 {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_som_1v8";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++};
++
++&i2c1 {
++	clock-frequency = <100000>;
++	status = "okay";
++
++	/* power chips -- TODO */
++
++	factoryconfig: eeprom@50 {
++		compatible = "atmel,24c256";
++		reg = <0x50>;
++		vcc-supply = <&reg_som_1v8>;
++	};
++};
++
++&qspi {
++	flash@0 {
++		vcc-supply = <&reg_som_1v8>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit.dts b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit.dts
+new file mode 100644
+index 000000000000..af387cd22096
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit.dts
+@@ -0,0 +1,405 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/leds/common.h>
++#include "socfpga_agilex5_mitysom.dtsi"
++
++/ {
++	model = "MitySOM-A5E Development Kit";
++
++	aliases {
++		serial0 = &uart1;
++	};
++
++	chosen {
++		stdout-path = "serial0:115200n8";
++	};
++
++	connector {
++		compatible = "usb-c-connector";
++		label = "USB-C";
++		data-role = "dual";
++		pd-disable;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				hs_ep: endpoint {
++					remote-endpoint = <&usb3_hs_ep>;
++				};
++			};
++
++			port@1 {
++				reg = <1>;
++
++				ss_ep: endpoint {
++					remote-endpoint = <&hd3ss3220_in_ep>;
++				};
++			};
++		};
++	};
++
++	led-controller {
++		compatible = "gpio-leds";
++
++		led-0 {
++			gpios = <&hps_gp_out 1 GPIO_ACTIVE_HIGH>;
++			function = LED_FUNCTION_STATUS;
++			function-enumerator = <0>;
++			linux,default-trigger = "heartbeat";
++		};
++
++		led-1 {
++			gpios = <&hps_gp_out 2 GPIO_ACTIVE_HIGH>;
++			function = LED_FUNCTION_STATUS;
++			function-enumerator = <1>;
++			linux,default-trigger = "mmc0";
++		};
++	};
++
++	reg_baseboard_2v5: regulator-baseboard-2v5 {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_baseboard_2v5";
++		regulator-min-microvolt = <2500000>;
++		regulator-max-microvolt = <2500000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++
++	reg_baseboard_3v3: regulator-baseboard-3v3 {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_baseboard_3v3";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++
++	/*
++	 * These VBUS regulators really only exist to silence a warning from
++	 * the PHY driver about using a dummy regulator; VBUS is not actually
++	 * controlled via the Linux regulator framework for our board. To that
++	 * end, these are marked boot-on and always-on to make it clear the
++	 * regulator framework isn't controlling them, even though those
++	 * markings are inaccurate. (VBUS for the Type-A ports is enabled once
++	 * the controller is up, and for the Type-C port, the controller turns
++	 * it on and off as needed.)
++	 */
++	reg_vbus_usb_a: regulator-vbus-usb-a {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_vbus_usb_a";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++
++	reg_vbus_usb_c: regulator-vbus-usb-c {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_vbus_usb_c";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++
++	usbphy_a: usbphy-a {
++		compatible = "usb-nop-xceiv";
++		#phy-cells = <0>;
++		vbus-supply = <&reg_vbus_usb_a>;
++
++		/*
++		 * The dwc2 driver isn't able to properly grab this PHY node,
++		 * so we can't use this reset property. It can't use the
++		 * generic PHY lookup due to special handling of usb-nop-xceiv
++		 * PHYs; and the variant of USB-specific lookup it uses can't
++		 * handle having more than one USB 2 PHY defined, so it happens
++		 * to grab a reference to the Type-C port's PHY instead. The
++		 * PHY driver asserts this reset during probe, and without
++		 * being connected to the dwc2 driver, there's nobody to
++		 * subsequently release the reset.
++		 */
++		/* reset-gpios = <&portb 10 GPIO_ACTIVE_LOW>; */
++	};
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&hps_lw_bus {
++	ranges = <0x0 0x20000000 0x20000000>;
++	status = "okay";
++
++	sysid_qsys: sysid@0 {
++		compatible = "altr,sysid-1.0";
++		reg = <0x0 0x8>;
++	};
++
++	hd3ss3220_int: gpio@10 {
++		compatible = "altr,pio-1.0";
++		reg = <0x10 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "USB_C_CONN_INT";
++		#interrupt-cells = <2>;
++		interrupt-controller;
++		interrupts = <GIC_SPI 20 IRQ_TYPE_LEVEL_HIGH>;
++		altr,ngpio = <1>;
++		altr,interrupt-type = <IRQ_TYPE_EDGE_FALLING>;
++	};
++};
++
++&i2c1 {
++	hd3ss3220@47 {
++		compatible = "ti,hd3ss3220";
++		reg = <0x47>;
++		interrupt-parent = <&hd3ss3220_int>;
++		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				hd3ss3220_in_ep: endpoint {
++					remote-endpoint = <&ss_ep>;
++				};
++			};
++
++			port@1 {
++				reg = <1>;
++
++				hd3ss3220_out_ep: endpoint {
++					remote-endpoint = <&usb3_role_switch>;
++				};
++			};
++		};
++	};
++
++	ltc2945: power-monitor@6f {
++		compatible = "adi,ltc2945";
++		reg = <0x6f>;
++		shunt-resistor-micro-ohms = <20000>;
++	};
++};
++
++&i2c2 {
++	status = "okay";
++
++	pca9548: i2c-mux@70 {
++		compatible = "nxp,pca9548";
++		reg = <0x70>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		vdd-supply = <&reg_baseboard_2v5>;
++
++		cam1: i2c@0 {
++			reg = <0>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam2: i2c@1 {
++			reg = <1>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam3: i2c@2 {
++			reg = <2>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam4: i2c@3 {
++			reg = <3>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++
++		cam5: i2c@4 {
++			reg = <4>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++	};
++};
++
++&i2c3 {
++	status = "okay";
++
++	fmc_mux_select_0: gpio@20 {
++		compatible = "nxp,pcal6416";
++		reg = <0x20>;
++		vcc-supply = <&reg_baseboard_3v3>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		gpio-line-names = "FMC_SEL_LA06", "FMC_SEL_LA10",
++				  "FMC_SEL_LA14", "FMC_SEL_LA18",
++				  "FMC_SEL_LA26", "FMC_SEL_LA02",
++				  "FMC_SEL_LA03", "FMC_SEL_LA08",
++				  "FMC_SEL_LA27", "FMC_SEL_LA00_CC",
++				  "FMC_SEL_LA01_CC", "FMC_SEL_LA05",
++				  "FMC_SEL_LA09", "FMC_SEL_LA13",
++				  "FMC_SEL_LA17", "FMC_SEL_LA23";
++		status = "disabled";
++	};
++};
++
++&i2c4 {
++	status = "okay";
++
++	fmc_mux_select_1_sfp_status: gpio@20 {
++		compatible = "nxp,pcal6416";
++		reg = <0x20>;
++		vcc-supply = <&reg_baseboard_3v3>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		gpio-line-names = "SFP1_TX_FLT", "SFP1_TX_DIS",
++				  "SFP1_MOD0_PRSNT_N", "SFP1_RS0", "SFP1_LOS",
++				  "FMC_MUX_EN", "FMC_PRSNT_N",
++				  "FMC_SEL_CLK0_M2C", "FMC_SEL_LA30",
++				  "FMC_SEL_LA32", "FMC_SEL_CLK1_M2C",
++				  "SFP2_LOS", "SFP2_RS0", "SFP2_MOD0_PRSNT_N",
++				  "SFP2_TX_DIS", "SFP2_TX_FLT";
++		status = "disabled";
++	};
++
++	fmc_mux_select_2: gpio@21 {
++		compatible = "nxp,pcal6416";
++		reg = <0x21>;
++		vcc-supply = <&reg_baseboard_3v3>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		gpio-line-names = "FMC_SEL_LA16", "FMC_SEL_LA12",
++				  "FMC_SEL_LA20", "FMC_SEL_LA22",
++				  "FMC_SEL_LA25", "FMC_SEL_LA29",
++				  "FMC_SEL_LA31", "FMC_SEL_LA33",
++				  "FMC_SEL_LA04", "FMC_SEL_LA07",
++				  "FMC_SEL_LA11", "FMC_SEL_LA15",
++				  "FMC_SEL_LA19", "FMC_SEL_LA21",
++				  "FMC_SEL_LA24", "FMC_SEL_LA28";
++		status = "disabled";
++	};
++};
++
++/*
++ * Altera put these regulators in the SoC dtsi for some reason, but as we don't
++ * have voltage switching capability for SD/eMMC, they don't really represent
++ * anything for us (and Altera has been asked upstream to remove them). The
++ * sd_io_1v8_reg node in particular is problematic because it's a
++ * regulator-gpio and at the SoC level, Altera had to omit the controlling GPIO
++ * line; we don't have one either though, so we get a boot message that probe
++ * fails. Additionally, all three of these nodes cause dtbs_check warnings
++ * because Altera put them on a simple-bus and they don't have reg or ranges
++ * properties, so just delete all three nodes.
++ */
++/delete-node/ &sd_emmc_power;
++/delete-node/ &emmc_io_1v8_reg;
++/delete-node/ &sd_io_1v8_reg;
++
++&mmc {
++	bus-width = <4>;
++	disable-wp;
++	no-1-8-v;
++	no-mmc;
++	cap-sd-highspeed;
++	max-frequency = <50000000>;
++	status = "okay";
++};
++
++/* Looped back from SOM */
++&osc1 {
++	clock-frequency = <25000000>;
++};
++
++&portb {
++	gpio-line-names = "", "", "", "ETH2_RESETN", "SDCARD_PRESENT", "", "",
++			  "", "", "", "USB0_RESETN", "USB1_RESETN", "", "", "",
++			  "", "", "", "", "", "FAN_EN";
++};
++
++&qspi {
++	/* Enable access to the first stage boot flash */
++	status = "okay";
++};
++
++&soc {
++	hps_gp_out: gpio@10d120e4 {
++		compatible = "altr,agilex5-gpio";
++		reg = <0x10d120e4 0x4>;
++		reg-names = "dat";
++		#gpio-cells = <2>;
++		gpio-controller;
++		ngpios = <3>;
++		gpio-line-names = "FABRIC_RESET", "DEBUG_LED1", "DEBUG_LED2";
++	};
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&usb0 {
++	dr_mode = "host";
++	phys = <&usbphy_a>;
++	vusb_d-supply = <&reg_som_1v8>;
++	vusb_a-supply = <&reg_baseboard_3v3>;
++	status = "okay";
++};
++
++&usb31 {
++	usb-role-switch;
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@0 {
++			reg = <0>;
++
++			usb3_hs_ep: endpoint {
++				remote-endpoint = <&hs_ep>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++
++			usb3_role_switch: endpoint {
++				remote-endpoint = <&hd3ss3220_out_ep>;
++			};
++		};
++	};
++};
++
++&usbphy0 {
++	vbus-supply = <&reg_vbus_usb_c>;
++
++	/*
++	 * We can't currently get the dwc3 driver to grab this PHY node without
++	 * essentially redoing the dwc3 node, so we can't use this reset
++	 * property: the PHY driver asserts the reset during probe, and without
++	 * being connected to the dwc3 driver, there's nobody to subsequently
++	 * release the reset. The generic PHY lookup (via the phys property in
++	 * the dwc3 node) fails due to special handling of usb-nop-xceiv PHYs,
++	 * and using the USB-specific lookup (via the usb-phy property in the
++	 * dwc3 node) breaks dwc3 probing altogether because the way Altera's
++	 * structured the dwc3 node doesn't play nice with deferred probing.
++	 * (The PHY happens to probe later, so dwc3 initially gets deferred.)
++	 * Altera appears to be upstreaming changes to the dwc3 driver/device
++	 * tree node, so hopefully this reset will become usable here in the
++	 * near future.
++	 */
++	/* reset-gpios = <&portb 11 GPIO_ACTIVE_LOW>; */
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_fmc.dtso b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_fmc.dtso
+new file mode 100644
+index 000000000000..c48173c2ecf6
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_fmc.dtso
+@@ -0,0 +1,21 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++/dts-v1/;
++/plugin/;
++
++#include "socfpga_agilex5_mity_a5e_devkit_fmc.dtsi"
++
++&fmc_mux_select_0 {
++	status = "okay";
++};
++
++&fmc_mux_select_1_sfp_status {
++	status = "okay";
++};
++
++&fmc_mux_select_2 {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_pcie_ep.dtso b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_pcie_ep.dtso
+new file mode 100644
+index 000000000000..333dd058c219
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_devkit_pcie_ep.dtso
+@@ -0,0 +1,19 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++/dts-v1/;
++/plugin/;
++
++&{/} {
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++
++		pcie_endpoint: pcie-endpoint@882000000 {
++			reg = <0x8 0x82000000 0x0 0x2000000>;
++			no-map;
++		};
++	};
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini.dtsi b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini.dtsi
+new file mode 100644
+index 000000000000..6e31f2e09036
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini.dtsi
+@@ -0,0 +1,38 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++#include "socfpga_agilex5_mity_a5e.dtsi"
++
++/ {
++	compatible = "cl,socfpga-agilex5-mitysom-mini", "intel,socfpga-agilex5";
++	model = "MitySOM-A5E Mini";
++
++	reg_som_1v8: regulator-som-1v8 {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_som_1v8";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++};
++
++&i2c1 {
++	clock-frequency = <100000>;
++	status = "okay";
++
++	/* power chips -- TODO */
++
++	factoryconfig: eeprom@50 {
++		compatible = "atmel,24c256";
++		reg = <0x50>;
++		vcc-supply = <&reg_som_1v8>;
++	};
++};
++
++&qspi {
++	flash@0 {
++		vcc-supply = <&reg_som_1v8>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit.dts b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit.dts
+new file mode 100644
+index 000000000000..3fc5c0c2a41b
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit.dts
+@@ -0,0 +1,319 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Critical Link, LLC
++ */
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/i3c/i3c.h>
++#include <dt-bindings/leds/common.h>
++#include "socfpga_agilex5_mitysom_mini.dtsi"
++
++/ {
++	model = "MitySOM-A5E Mini Development Kit";
++
++	aliases {
++		serial0 = &uart1;
++		ethernet0 = &gmac1;
++	};
++
++	chosen {
++		stdout-path = "serial0:115200n8";
++	};
++
++	connector {
++		compatible = "usb-c-connector";
++		label = "USB-C";
++		data-role = "dual";
++		pd-disable;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				hs_ep: endpoint {
++					remote-endpoint = <&usb3_hs_ep>;
++				};
++			};
++
++			port@1 {
++				reg = <1>;
++
++				ss_ep: endpoint {
++					remote-endpoint = <&hd3ss3220_in_ep>;
++				};
++			};
++		};
++	};
++
++	led-controller {
++		compatible = "gpio-leds";
++
++		led-0 {
++			gpios = <&hps_gp_out 1 GPIO_ACTIVE_HIGH>;
++			function = LED_FUNCTION_STATUS;
++			function-enumerator = <0>;
++			linux,default-trigger = "heartbeat";
++		};
++
++		led-1 {
++			gpios = <&hps_gp_out 2 GPIO_ACTIVE_HIGH>;
++			function = LED_FUNCTION_STATUS;
++			function-enumerator = <1>;
++			linux,default-trigger = "mmc0";
++		};
++	};
++
++	/*
++	 * This VBUS regulator really only exists to silence a warning from the
++	 * PHY driver about using a dummy regulator; VBUS is not actually
++	 * controlled via the Linux regulator framework for our board. To that
++	 * end, this is marked boot-on and always-on to make it clear the
++	 * regulator framework isn't controlling it, even though those markings
++	 * are inaccurate. (The controller turns VBUS on and off as needed for
++	 * the Type-C port.)
++	 */
++	reg_vbus_usb_c: regulator-vbus-usb-c {
++		compatible = "regulator-fixed";
++		regulator-name = "reg_vbus_usb_c";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-boot-on;
++		regulator-always-on;
++	};
++};
++
++&gmac1 {
++	phy-mode = "rgmii";
++	phy-handle = <&emac1_phy0>;
++	max-frame-size = <9000>;
++	status = "okay";
++
++	mdio0 {
++		compatible = "snps,dwmac-mdio";
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		emac1_phy0: ethernet-phy@3 {
++			reg = <3>;
++
++			txd0-skew-psec = <(-700)>;
++			txd1-skew-psec = <(-700)>;
++			txd2-skew-psec = <(-700)>;
++			txd3-skew-psec = <(-700)>;
++			txen-skew-psec = <(-700)>;
++			txc-skew-psec = <2400>;
++
++			rxd0-skew-psec = <0>;
++			rxd1-skew-psec = <0>;
++			rxd2-skew-psec = <0>;
++			rxd3-skew-psec = <0>;
++			rxdv-skew-psec = <0>;
++			rxc-skew-psec = <2400>;
++		};
++	};
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&hps_lw_bus {
++	ranges = <0x0 0x20000000 0x20000000>;
++	status = "okay";
++
++	sysid_qsys: sysid@0 {
++		compatible = "altr,sysid-1.0";
++		reg = <0x0 0x8>;
++	};
++
++	hd3ss3220_int: gpio@10 {
++		compatible = "altr,pio-1.0";
++		reg = <0x10 0x10>;
++		#gpio-cells = <2>;
++		gpio-controller;
++		gpio-line-names = "USB_C_CONN_INT";
++		#interrupt-cells = <2>;
++		interrupt-controller;
++		interrupts = <GIC_SPI 20 IRQ_TYPE_LEVEL_HIGH>;
++		altr,ngpio = <1>;
++		altr,interrupt-type = <IRQ_TYPE_EDGE_FALLING>;
++	};
++};
++
++&i3c0 {
++	i2c-scl-hz = <100000>;
++
++	/*
++	 * The Si5338 PLL specs a minimum hold time of 100 ns, but 35 ns is as
++	 * high as the I3C controller can go (at least with the current clock
++	 * settings). In practice, that seems to be sufficient, though problems
++	 * were still observed with hold time as high as 25 ns.
++	 */
++	sda-hold-time-ns = <35>;
++
++	status = "okay";
++
++	si5338: clock@70 {
++		compatible = "linux,i2cdev";
++		reg = <0x70 0x0 (I2C_FM | I2C_FILTER)>;
++	};
++};
++
++&i3c1 {
++	i2c-scl-hz = <100000>;
++	status = "okay";
++
++	/*
++	 * The datasheet for HD3SS3220 doesn't make any mention I can find of
++	 * a spike filter or deglitching on the I2C lines, so
++	 * I2C_NO_FILTER_LOW_FREQUENCY would be the safe option here; however,
++	 * the DesignWare I3C master (driver, at least) doesn't support that.
++	 */
++	hd3ss3220@47 {
++		compatible = "ti,hd3ss3220";
++		reg = <0x47 0 (I2C_FM | I2C_NO_FILTER_HIGH_FREQUENCY)>;
++		interrupt-parent = <&hd3ss3220_int>;
++		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++
++				hd3ss3220_in_ep: endpoint {
++					remote-endpoint = <&ss_ep>;
++				};
++			};
++
++			port@1 {
++				reg = <1>;
++
++				hd3ss3220_out_ep: endpoint {
++					remote-endpoint = <&usb3_role_switch>;
++				};
++			};
++		};
++	};
++
++	ltc2945: power-monitor@6f {
++		compatible = "adi,ltc2945";
++		reg = <0x6f 0 (I2C_FM | I2C_FILTER)>;
++		shunt-resistor-micro-ohms = <20000>;
++	};
++};
++
++/*
++ * Altera put these regulators in the SoC dtsi for some reason, but as we don't
++ * have voltage switching capability for SD/eMMC, they don't really represent
++ * anything for us (and Altera has been asked upstream to remove them). The
++ * sd_io_1v8_reg node in particular is problematic because it's a
++ * regulator-gpio and at the SoC level, Altera had to omit the controlling GPIO
++ * line; we don't have one either though, so we get a boot message that probe
++ * fails. Additionally, all three of these nodes cause dtbs_check warnings
++ * because Altera put them on a simple-bus and they don't have reg or ranges
++ * properties, so just delete all three nodes.
++ */
++/delete-node/ &sd_emmc_power;
++/delete-node/ &emmc_io_1v8_reg;
++/delete-node/ &sd_io_1v8_reg;
++
++&mmc {
++	bus-width = <4>;
++	disable-wp;
++	no-1-8-v;
++	no-mmc;
++	cap-sd-highspeed;
++	max-frequency = <50000000>;
++	status = "okay";
++};
++
++/* Looped back from SOM */
++&osc1 {
++	clock-frequency = <25000000>;
++};
++
++&porta {
++	gpio-line-names = "", "", "", "USB_RESETN", "SDCARD_PRESENT";
++};
++
++&portb {
++	gpio-line-names = "", "", "", "", "", "", "", "", "", "", "", "", "",
++			  "", "", "", "", "", "", "", "ETH1_RESETN", "", "",
++			  "FAN_EN";
++};
++
++&qspi {
++	/* Enable access to the first stage boot flash */
++	status = "okay";
++};
++
++&soc {
++	hps_gp_out: gpio@10d120e4 {
++		compatible = "altr,agilex5-gpio";
++		reg = <0x10d120e4 0x4>;
++		reg-names = "dat";
++		#gpio-cells = <2>;
++		gpio-controller;
++		ngpios = <3>;
++		gpio-line-names = "FABRIC_RESET", "DEBUG_LED1", "DEBUG_LED2";
++	};
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&usb31 {
++	usb-role-switch;
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@0 {
++			reg = <0>;
++
++			usb3_hs_ep: endpoint {
++				remote-endpoint = <&hs_ep>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++
++			usb3_role_switch: endpoint {
++				remote-endpoint = <&hd3ss3220_out_ep>;
++			};
++		};
++	};
++};
++
++&usbphy0 {
++	vbus-supply = <&reg_vbus_usb_c>;
++
++	/*
++	 * We can't currently get the dwc3 driver to grab this PHY node without
++	 * essentially redoing the dwc3 node, so we can't use this reset
++	 * property: the PHY driver asserts the reset during probe, and without
++	 * being connected to the dwc3 driver, there's nobody to subsequently
++	 * release the reset. The generic PHY lookup (via the phys property in
++	 * the dwc3 node) fails due to special handling of usb-nop-xceiv PHYs,
++	 * and using the USB-specific lookup (via the usb-phy property in the
++	 * dwc3 node) breaks dwc3 probing altogether because the way Altera's
++	 * structured the dwc3 node doesn't play nice with deferred probing.
++	 * (The PHY happens to probe later, so dwc3 initially gets deferred.)
++	 * Altera appears to be upstreaming changes to the dwc3 driver/device
++	 * tree node, so hopefully this reset will become usable here in the
++	 * near future.
++	 */
++	/* reset-gpios = <&porta 3 GPIO_ACTIVE_LOW>; */
++};
+diff --git a/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit_hvio.dtso b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit_hvio.dtso
+new file mode 100644
+index 000000000000..c4a0e760e248
+--- /dev/null
++++ b/arch/arm64/boot/dts/intel/socfpga_agilex5_mitysom_mini_devkit_hvio.dtso
+@@ -0,0 +1,57 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2026 Critical Link, LLC
++ */
++
++/dts-v1/;
++/plugin/;
++
++&hps_lw_bus {
++	#address-cells = <1>;
++	#size-cells = <1>;
++
++	/*
++	 * The 'gpio-line-names' follow a CONNECTOR_PIN# format, so 'P9_9'
++	 * controls connector P9, pin 9 in the schematic.
++	 */
++	hvio_gpio0: gpio@400 {
++		compatible = "altr,pio-1.0";
++		reg = <0x400 0x20>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		gpio-line-names = "P9_9", "P9_11", "P9_13", "P9_15", "P9_17",
++				  "P9_19", "P9_21", "P9_23", "P9_25", "P9_27",
++				  "P9_29", "P9_31", "P9_33", "P9_35", "P9_37",
++				  "P9_39", "P9_41", "P9_10", "P9_12", "P9_14",
++				  "P9_16", "P9_18", "P9_20", "P9_22", "P9_24",
++				  "P9_26", "P9_28", "P9_30", "P9_36", "P9_38",
++				  "P9_40", "P9_42";
++		altr,ngpio = <32>;
++	};
++
++	hvio_gpio1: gpio@420 {
++		compatible = "altr,pio-1.0";
++		reg = <0x420 0x20>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		gpio-line-names = "P8_3", "P8_5", "P8_7", "P8_9", "P8_11",
++				  "P8_13", "P8_15", "P8_17", "P8_19", "P8_21",
++				  "P8_23", "P8_25", "P8_27", "P8_29", "P8_31",
++				  "P8_33", "P8_35", "P8_37", "P8_39", "P8_41",
++				  "P8_43", "P8_45", "P8_4", "P8_6", "P8_8",
++				  "P8_10", "P8_12", "P8_14", "P8_16", "P8_18",
++				  "P8_20", "P8_22";
++		altr,ngpio = <32>;
++	};
++
++	hvio_gpio2: gpio@440 {
++		compatible = "altr,pio-1.0";
++		reg = <0x440 0x20>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		gpio-line-names = "P8_24", "P8_26", "P8_28", "P8_30", "P8_32",
++				  "P8_34", "P8_36", "P8_38", "P8_40", "P8_42",
++				  "P8_44", "P8_46";
++		altr,ngpio = <12>;
++	};
++};

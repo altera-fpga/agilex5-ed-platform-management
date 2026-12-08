@@ -1,0 +1,9 @@
+[Unit]
+Description=Re-probe LTPI I2C devices every time the link comes up
+[Service]
+ExecStart=@SBINDIR@/ltpi-i2c-probe
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
